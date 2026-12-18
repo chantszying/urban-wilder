@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page.title }} | Tsz Ying @Urban.Wilder</title>
+    <meta name="description" content="{{ page.description }}">
+    <link rel="canonical" href="https://chantszying.github.io/urban-wilder{{ page.url | replace:'index.html','' }}">
+    <meta property="og:title" content="{{ page.title }} | Tsz Ying @Urban.Wilder">
+    <meta property="og:description" content="{{ page.description }}">
+    <meta property="og:type" content="website">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #173b3c;
+            --accent: #5e8b8c;
+            --bg: #f2f7f8;
+            --card-bg: #ffffff;
+            --text: #2c3e3e;
+            --text-light: #7a8f8f;
+        }
+        body {
+            font-family: 'Georgia', Cambria, "Times New Roman", Times, serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        body.lang-en .lang-zh { display: none !important; }
+        body.lang-zh .en { display: none !important; }
+
+        /* 讓原本單頁式的區塊在獨立分頁中直接顯示 */
+        .standalone-page .page-section,
+        .standalone-page .sub-tab-content { display: block !important; }
+
+        #lang-toggle-btn {
+            background-color: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            padding: 5px 15px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        #lang-toggle-btn:hover { background-color: var(--accent); color: white !important; }
+
+        header {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 2.5rem 0;
+            text-align: center;
+        }
+        header h1 { font-size: 2.5rem; margin: 0 0 10px 0; letter-spacing: 1.5px; }
+        header p { margin: 0; font-style: italic; opacity: 0.85; font-size: 1.1rem; color: #d1e2e3; }
+        header.photo-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://cdn.assets.lomography.com/64/61fb86fda82bde7c2d4272ea38d9fd973007b7/1216x1221x1.jpg?auth=973c4a406e72c3047187e4d5cc3a6559299dce83124c61c214714ae19c2f7cdb');
+            background-size: cover;
+            background-position: center 30%;
+            padding: 90px 20px;
+        }
+        header.photo-bg h1, header.photo-bg p { text-shadow: 2px 2px 8px rgba(0,0,0,0.8); }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background: #fff;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+        nav a.nav-link {
+            text-decoration: none;
+            font-family: 'Georgia', serif;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary);
+            padding: 5px 10px;
+            transition: color 0.3s;
+            display: inline-block;
+        }
+        nav a.nav-link:hover, nav a.nav-link.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .nav-item { position: relative; display: inline-block; }
+        .caret-toggle { margin-left: 4px; font-size: 13px; opacity: 0.7; padding: 6px; cursor: pointer; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #fff;
+            min-width: 190px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            z-index: 1000;
+            padding: 8px 0;
+            margin-top: 5px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        @media (min-width: 769px) {
+            .nav-item:hover .dropdown-menu { display: block; }
+        }
+        .nav-item.expanded .dropdown-menu { display: block; }
+        .dropdown-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .dropdown-menu a:last-child { border-bottom: none; }
+        .dropdown-menu a:hover { color: var(--accent); background-color: var(--bg); }
+
+        .container { max-width: 1050px; margin: 40px auto; padding: 0 20px; }
+        .profile-container { text-align: center; padding: 30px 20px; margin-bottom: 30px; }
+        .profile-avatar { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 4px 15px rgba(23, 59, 60, 0.15); margin-bottom: 20px; background: #ddd; }
+        .social-icons { display: flex; justify-content: center; gap: 25px; margin-top: 20px; }
+        .social-icon { display: flex; align-items: center; justify-content: center; width: 45px; height: 45px; border-radius: 50%; background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-decoration: none; font-size: 20px; transition: all 0.3s ease; }
+        .social-icon:hover { background: var(--accent); color: #fff; transform: translateY(-3px); }
+
+        .card { background: var(--card-bg); padding: 30px; margin-bottom: 35px; border-radius: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid rgba(23, 59, 60, 0.05); }
+        .card h2, .card h3 { color: var(--primary); margin-top: 0; }
+        .btn { display: inline-block; background: var(--accent); color: #fff; padding: 10px 22px; text-decoration: none; border-radius: 4px; cursor: pointer; border: none; margin-top: 15px; margin-right: 10px; font-size: 14px; font-family: sans-serif; font-weight: bold; transition: background 0.2s; }
+        .btn:hover { background: #4a7273; }
+        .cv-item { margin-bottom: 25px; border-left: 2px solid var(--accent); padding-left: 20px; }
+        .cv-date { color: var(--text-light); font-size: 14px; font-weight: bold; font-family: sans-serif; }
+        .cv-title { font-size: 19px; font-weight: bold; margin: 5px 0; color: var(--primary); }
+
+        .content-dropdown-wrapper { text-align: center; margin-bottom: 25px; }
+        .content-select { padding: 10px 35px 10px 15px; font-size: 16px; font-family: 'Georgia', serif; font-weight: bold; color: var(--text); background-color: transparent; border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; appearance: none; cursor: pointer; outline: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%232c3e3e%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 12px top 50%; background-size: 12px auto; }
+
+        .feed-list { display: flex; flex-direction: column; gap: 30px; margin-top: 20px; }
+        .feed-card { display: flex; flex-direction: row; background: #fff; border: 1px solid rgba(0,0,0,0.12); text-decoration: none; color: var(--text); transition: box-shadow 0.3s; min-height: 280px; scroll-margin-top: 100px; border-radius: 8px; overflow: hidden; }
+        .feed-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        .feed-photo { flex: 0 0 40%; position: relative; background: #f9f9f9; border-right: 1px solid rgba(0,0,0,0.08); box-sizing: border-box; padding-bottom: 25px; }
+        .feed-photo img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; background-color: #f9f9f9; }
+        .feed-photo-carousel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; width: 100%; height: 100%; -webkit-overflow-scrolling: touch; }
+        .feed-photo-item { flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9; }
+        .feed-photo-item img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+        .feed-content { flex: 1; display: flex; flex-direction: column; padding: 20px 30px; box-sizing: border-box; }
+        .feed-header { text-align: center; margin-bottom: 15px; }
+        .feed-header h3 { margin: 0; font-size: 20px; color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(0,0,0,0.4); letter-spacing: 1px; }
+        .feed-desc { text-align: center; font-size: 14px; line-height: 1.6; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--text); }
+        .feed-desc-text { display: -webkit-box; -webkit-line-clamp: 10; -webkit-box-orient: vertical; overflow: hidden; width: 100%; }
+        .feed-desc-text.expanded { -webkit-line-clamp: unset; }
+        .read-more-btn { background: transparent; border: none; color: var(--accent); cursor: pointer; font-weight: bold; padding: 5px 0; margin-top: 8px; font-size: 14px; font-family: inherit; display: none; }
+        .read-more-btn:hover { text-decoration: underline; }
+        .feed-footer { margin-top: 15px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,0.08); display: flex; justify-content: center; align-items: center; position: relative; color: var(--text-light); font-size: 12px; letter-spacing: 1.5px; font-family: sans-serif; text-transform: uppercase; }
+        .feed-avatar { width: 28px; height: 28px; border-radius: 50%; position: absolute; left: 0; }
+
+        .gallery-category { margin-bottom: 45px; text-align: left; }
+        .gallery-category h3 { color: var(--primary); font-size: 20px; margin-bottom: 15px; border-left: 4px solid var(--accent); padding-left: 10px; }
+        .gallery-carousel { display: flex; overflow-x: auto; gap: 15px; scroll-snap-type: x mandatory; padding-bottom: 15px; -webkit-overflow-scrolling: touch; }
+        .gallery-carousel, .feed-photo-carousel { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+        .gallery-carousel::-webkit-scrollbar, .feed-photo-carousel::-webkit-scrollbar { display: none !important; }
+        .gallery-item { flex: 0 0 auto; height: 300px; scroll-snap-align: start; position: relative; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); background-color: #f9f9f9; text-decoration: none; }
+        .gallery-item img { position: relative; display: block; width: auto; height: 100%; object-fit: contain; }
+
+        .lightbox-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(23, 59, 60, 0.95); z-index: 9999; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+        .lightbox-overlay.show { display: flex; opacity: 1; }
+        .lightbox-container { position: relative; max-width: 90%; max-height: 90vh; display: flex; flex-direction: column; align-items: center; }
+        .lightbox-img { max-width: 100%; max-height: 75vh; border-radius: 8px; object-fit: contain; }
+        .lightbox-close { position: absolute; top: -45px; right: 0; color: #fff; font-size: 40px; cursor: pointer; line-height: 1; }
+        .lightbox-btn { margin-top: 20px; background: var(--accent); color: #fff; padding: 10px 26px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 14px; }
+
+        .custom-scrollbar-track { display: none; width: 100%; height: 4px; background-color: rgba(23, 59, 60, 0.12); border-radius: 4px; margin-top: 10px; position: relative; overflow: hidden; }
+        .custom-scrollbar-thumb { height: 100%; background-color: var(--accent); border-radius: 4px; position: absolute; left: 0; top: 0; }
+        .feed-photo .custom-scrollbar-track { position: absolute; bottom: 8px; left: 5%; width: 90%; margin: 0; z-index: 10; }
+
+        footer { text-align: center; padding: 40px 20px; margin-top: 20px; color: var(--text-light); font-size: 14px; border-top: 1px solid rgba(23, 59, 60, 0.1); }
+        footer a { color: var(--accent); text-decoration: none; font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .content-select { width: 100%; max-width: 280px; }
+            .card { padding: 25px 15px !important; }
+            .feed-card { flex-direction: column; }
+            .feed-photo { flex: none; height: 320px; border-right: none; border-bottom: 1px solid rgba(0,0,0,0.08); }
+            .feed-content { padding: 20px; }
+            .feed-avatar { position: static; margin-right: 10px; }
+            .feed-footer { justify-content: flex-start; }
+            .gallery-item { height: 240px; }
+            .custom-scrollbar-track { display: block !important; margin-bottom: 10px; }
+        }
+    </style>
+</head>
+<body class="lang-en standalone-page">
+
+    <header class="{% if page.active_nav == 'photography' %}photo-bg{% endif %}">
+        <h1>
+            <span class="en">Welcome to Tsz Ying Profile</span>
+            <span class="lang-zh">歡迎來到 Tsz Ying 的個人網站</span>
+        </h1>
+        <p>
+            <span class="en">Focusing on Academics, Photography and Urban Wildlife</span>
+            <span class="lang-zh">專注於學術研究、攝影與城市野生動物</span>
+        </p>
+    </header>
+
+    <nav id="main-nav">
+        <a href="index.html" class="nav-link {% if page.active_nav == 'home' %}active{% endif %}">
+            <span class="en">Home</span><span class="lang-zh">首頁</span>
+        </a>
+
+        <div class="nav-item">
+            <a href="travel.html" class="nav-link {% if page.active_nav == 'blog' %}active{% endif %}">
+                <span class="en">Articles</span><span class="lang-zh">文章</span>
+                <i class="fa-solid fa-caret-down caret-toggle" onclick="toggleSub(event)"></i>
+            </a>
+            <div class="dropdown-menu">
+                <a href="travel.html"><span class="en">Travel</span><span class="lang-zh">旅遊</span></a>
+                <a href="project.html"><span class="en">Project</span><span class="lang-zh">小小企劃</span></a>
+            </div>
+        </div>
+
+        <div class="nav-item">
+            <a href="gallery.html" class="nav-link {% if page.active_nav == 'photography' %}active{% endif %}">
+                <span class="en">My Camera & Gallery</span><span class="lang-zh">我的相機和相片集</span>
+                <i class="fa-solid fa-caret-down caret-toggle" onclick="toggleSub(event)"></i>
+            </a>
+            <div class="dropdown-menu">
+                <a href="gallery.html"><span class="en">My Gallery</span><span class="lang-zh">我的相片集</span></a>
+                <a href="cameras.html"><span class="en">My Cameras and Films</span><span class="lang-zh">我的相機和菲林簡介</span></a>
+            </div>
+        </div>
+
+        <button id="lang-toggle-btn" onclick="toggleLanguage()">
+            <i class="fa-solid fa-globe"></i>
+            <span class="en">中文</span><span class="lang-zh">EN</span>
+        </button>
+    </nav>
+
+    <main class="container">
+        {{ content }}
+    </main>
+
+    <footer>
+        <div style="margin-bottom: 10px;">
+            <span class="en">Contact with us on:</span><span class="lang-zh">聯絡我們：</span>
+            <a href="https://www.instagram.com/urban.wilder/" target="_blank" style="margin-left: 5px;">
+                <i class="fa-brands fa-instagram"></i> Urban.Wilder
+            </a>
+        </div>
+        <div>&copy; 2026 Chan Tsz Ying. All rights reserved. Powered by Urban.Wilder.</div>
+    </footer>
+
+    <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox(event)">
+        <div class="lightbox-container">
+            <span class="lightbox-close" onclick="closeLightbox(event)">&times;</span>
+            <img id="lightbox-img" class="lightbox-img" src="" alt="Enlarged Photo">
+            <a id="lightbox-ig-link" href="#" target="_blank" class="lightbox-btn">
+                <i class="fa-brands fa-instagram"></i>
+                <span class="en">View on Instagram</span><span class="lang-zh">在 IG 上查看</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function toggleSub(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const item = event.target.closest('.nav-item');
+            document.querySelectorAll('.nav-item').forEach(el => { if (el !== item) el.classList.remove('expanded'); });
+            if (item) item.classList.toggle('expanded');
+        }
+
+        // 語言切換（跨頁記憶）
+        let currentLang = localStorage.getItem('urban_wilder_lang') || 'en';
+        function applyLanguage(lang) {
+            document.body.classList.remove('lang-en', 'lang-zh');
+            document.body.classList.add(lang === 'zh' ? 'lang-zh' : 'lang-en');
+        }
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'zh' : 'en';
+            localStorage.setItem('urban_wilder_lang', currentLang);
+            applyLanguage(currentLang);
+        }
+        applyLanguage(currentLang);
+
+        function filterTravelLocation(location) {
+            document.querySelectorAll('#blog-tab-travel .feed-card').forEach(card => {
+                card.style.display = (location === 'all' || card.getAttribute('data-location') === location) ? '' : 'none';
+            });
+        }
+
+        function showCameraItem(cameraId) {
+            if (cameraId === 'all') {
+                document.getElementById('camera-select').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            const target = document.querySelector(`[data-camera="${cameraId}"]`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function toggleReadMore(btn) {
+            const textContainer = btn.previousElementSibling;
+            textContainer.classList.toggle('expanded');
+            btn.innerHTML = textContainer.classList.contains('expanded')
+                ? '<span class="en">Show less</span><span class="lang-zh">顯示更少</span>'
+                : '<span class="en">Show more...</span><span class="lang-zh">顯示更多...</span>';
+        }
+
+        function checkReadMoreButtons() {
+            setTimeout(() => {
+                document.querySelectorAll('.feed-desc-text').forEach(el => {
+                    const btn = el.nextElementSibling;
+                    if (btn && btn.classList.contains('read-more-btn')) {
+                        btn.style.display = (el.scrollHeight > el.clientHeight || el.classList.contains('expanded')) ? 'inline-block' : 'none';
+                    }
+                });
+            }, 100);
+        }
+
+        function initLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxIgLink = document.getElementById('lightbox-ig-link');
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    lightboxImg.src = this.querySelector('img').src;
+                    lightboxIgLink.href = this.getAttribute('href');
+                    lightbox.classList.add('show');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+        }
+        function closeLightbox(e) {
+            if (e.target.id === 'lightbox-img' || e.target.closest('.lightbox-btn')) return;
+            document.getElementById('lightbox').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        window.addEventListener('load', () => { checkReadMoreButtons(); initLightbox(); });
+        window.addEventListener('resize', checkReadMoreButtons);
+        document.addEventListener('click', (e) => {
+            document.querySelectorAll('.nav-item.expanded').forEach(item => {
+                if (!item.contains(e.target)) item.classList.remove('expanded');
+            });
+        });
+    </script>
+</body>
+</html>
