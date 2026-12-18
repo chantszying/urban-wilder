@@ -1,23 +1,35 @@
 import os
 import re
+import json
+import html
+import unicodedata
+from datetime import datetime
 import requests
+
 ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
 IG_USER_ID = os.getenv("IG_USER_ID")
+SITE_URL = "https://chantszying.github.io/urban-wilder"
+POSTS_DIR = "posts"
+SITEMAP_FILE = "sitemap.xml"
+
 # 多分頁設定 (分別指向 _includes 資料夾內的對應檔案)
 FEED_CONFIGS = [
     {
         "file_path": "_includes/TravelBlog.html",
         "hashtag": "#urbanwildertravel",
         "start_tag": "<!-- IG_TRAVEL_POSTS_START -->",
-        "end_tag": "<!-- IG_TRAVEL_POSTS_END -->"
+        "end_tag": "<!-- IG_TRAVEL_POSTS_END -->",
+        "category_label": "Travel Journal"
     },
     {
         "file_path": "_includes/Project.html",
         "hashtag": "#urbanwilderproject",
         "start_tag": "<!-- IG_PROJECT_POSTS_START -->",
-        "end_tag": "<!-- IG_PROJECT_POSTS_END -->"
+        "end_tag": "<!-- IG_PROJECT_POSTS_END -->",
+        "category_label": "Project"
     }
 ]
+
 # Gallery 類別設定 (指向 _includes/MyGallery.html)
 GALLERY_CONFIG = {
     "file_path": "_includes/MyGallery.html",
@@ -30,6 +42,278 @@ GALLERY_CONFIG = {
         {"title": "Butterfly", "hashtags": ["#urbanwilderbutterfly"]}
     ]
 }
+
+def normalize_text(text):
+    """將 Unicode 數學粗體/斜體字元轉換為標準英數字，利於 Google 建立索引"""
+    if not text:
+        return ""
+    return unicodedata.normalize("NFKC", text)
+
+def extract_shortcode(permalink, post_id):
+    """從 IG 網址擷取短代碼作為獨立網頁檔名 (例如 DcIVh4Djw7l)"""
+    match = re.search(r'/(?:p|reel)/([^/]+)/?', permalink or '')
+    if match:
+        return match.group(1)
+    return str(post_id)
+
+def extract_clean_title(caption, location_name=""):
+    """自動擷取貼文第一句有效文字，並結合地點組成 SEO 標題"""
+    lines = [line.strip() for line in caption.splitlines() if line.strip() and line.strip() != '.']
+    first_line = lines[0] if lines else "Urban Wilder Post"
+    # 移除開頭多餘符號並限制長度
+    clean_first = re.sub(r'^[.\s]+', '', first_line)[:45]
+    if location_name and location_name not in clean_first:
+        return f"{location_name}｜{clean_first}"
+    return clean_first
+
+def build_meta_description(caption):
+    """清除換行與 hashtag，擷取前 150 字作為 Meta Description"""
+    text = re.sub(r'#\S+', '', caption)
+    text = re.sub(r'\s+', ' ', text).strip()
+    text = re.sub(r'^[.\s]+', '', text)
+    return text[:150] + ("..." if len(text) > 150 else "")
+
+def generate_post_page(shortcode, title, description, location_name, image_urls, formatted_caption, permalink, timestamp):
+    """為單篇貼文生成獨立的 SEO HTML 頁面"""
+    os.makedirs(POSTS_DIR, exist_ok=True)
+    post_url = f"{SITE_URL}/{POSTS_DIR}/{shortcode}.html"
+    pub_date = (timestamp or datetime.utcnow().isoformat())[:10]
+    cover_img = image_urls[0] if image_urls else f"{SITE_URL}/Image/Profile.jpeg"
+
+    # 建立 JSON-LD 結構化資料 (BlogPosting)
+    json_ld = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": title,
+        "description": description,
+        "image": image_urls if image_urls else [cover_img],
+        "datePublished": pub_date,
+        "author": {
+            "@type": "Person",
+            "name": "Chan Tsz Ying",
+            "url": f"{SITE_URL}/"
+        },
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": post_url
+        }
+    }
+    json_ld_str = json.dumps(json_ld, ensure_ascii=False, indent=2)
+
+    photos_html = ""
+    for idx, img_url in enumerate(image_urls, start=1):
+        photos_html += f"""
+            <figure class="post-figure">
+                <img src="{img_url}" alt="{html.escape(title)} - Photo {idx}" loading="lazy">
+            </figure>"""
+
+    loc_badge = f'<div class="post-location"><i class="fa-solid fa-location-dot"></i> {html.escape(location_name)}</div>' if location_name else ""
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{html.escape(title)} | Tsz Ying @Urban.Wilder</title>
+    <meta name="description" content="{html.escape(description)}">
+    <link rel="canonical" href="{post_url}">
+    <meta property="og:title" content="{html.escape(title)}">
+    <meta property="og:description" content="{html.escape(description)}">
+    <meta property="og:image" content="{cover_img}">
+    <meta property="og:url" content="{post_url}">
+    <meta property="og:type" content="article">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="application/ld+json">
+{json_ld_str}
+    </script>
+    <style>
+        :root {{
+            --primary: #173b3c;
+            --accent: #5e8b8c;
+            --bg: #f2f7f8;
+            --card-bg: #ffffff;
+            --text: #2c3e3e;
+            --text-light: #7a8f8f;
+        }}
+        body {{
+            font-family: 'Georgia', Cambria, "Times New Roman", Times, serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }}
+        header {{
+            background-color: var(--primary);
+            color: #fff;
+            padding: 1.8rem 20px;
+            text-align: center;
+        }}
+        header a {{
+            color: #d1e2e3;
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }}
+        header a:hover {{ color: #fff; text-decoration: underline; }}
+        .container {{
+            max-width: 820px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }}
+        article.card {{
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(23, 59, 60, 0.06);
+        }}
+        h1 {{
+            color: var(--primary);
+            font-size: 1.9rem;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+        }}
+        .post-meta {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }}
+        .post-location {{
+            color: var(--accent);
+            font-weight: bold;
+        }}
+        .post-gallery {{
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 30px;
+        }}
+        .post-figure {{
+            margin: 0;
+            background: #f9f9f9;
+            border-radius: 6px;
+            overflow: hidden;
+            text-align: center;
+        }}
+        .post-figure img {{
+            max-width: 100%;
+            max-height: 75vh;
+            width: auto;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            object-fit: contain;
+        }}
+        .post-body {{
+            font-size: 15.5px;
+            color: var(--text);
+            word-break: break-word;
+        }}
+        .post-actions {{
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 15px;
+        }}
+        .btn {{
+            display: inline-block;
+            background: var(--accent);
+            color: #fff;
+            padding: 10px 22px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: sans-serif;
+            font-weight: bold;
+        }}
+        .btn:hover {{ background: #4a7273; }}
+        .btn-outline {{
+            background: transparent;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+        }}
+        .btn-outline:hover {{ background: var(--primary); color: #fff; }}
+        @media (max-width: 768px) {{
+            article.card {{ padding: 22px 16px; }}
+            h1 {{ font-size: 1.45rem; }}
+        }}
+    </style>
+</head>
+<body>
+    <header>
+        <a href="../index.html#travel"><i class="fa-solid fa-arrow-left"></i> Back to Urban.Wilder</a>
+    </header>
+    <main class="container">
+        <article class="card">
+            <h1>{html.escape(title)}</h1>
+            <div class="post-meta">
+                {loc_badge}
+                <div><i class="fa-regular fa-calendar"></i> {pub_date}</div>
+            </div>
+            <div class="post-gallery">{photos_html}
+            </div>
+            <div class="post-body">
+                {formatted_caption}
+            </div>
+            <div class="post-actions">
+                <a href="../index.html#travel" class="btn btn-outline">← 返回文章列表</a>
+                <a href="{permalink}" target="_blank" rel="noopener" class="btn"><i class="fa-brands fa-instagram"></i> 在 Instagram 查看原文</a>
+            </div>
+        </article>
+    </main>
+</body>
+</html>
+"""
+    file_path = os.path.join(POSTS_DIR, f"{shortcode}.html")
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write(page_html)
+    return post_url, pub_date
+
+def update_sitemap(post_entries):
+    """自動更新 sitemap.xml，收錄首頁與所有獨立文章頁"""
+    today = datetime.utcnow().strftime("%Y-%m-%d")
+    urls_xml = f"""  <url>
+    <loc>{SITE_URL}/</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>\n"""
+
+    # 若未來拆分出獨立分頁 (如 cameras.html, travel.html)，自動偵測並加入 sitemap
+    for page in ["travel.html", "project.html", "gallery.html", "cameras.html"]:
+        if os.path.exists(page):
+            urls_xml += f"""  <url>
+    <loc>{SITE_URL}/{page}</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>\n"""
+
+    for post_url, pub_date in post_entries:
+        urls_xml += f"""  <url>
+    <loc>{post_url}</loc>
+    <lastmod>{pub_date}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>\n"""
+
+    sitemap_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{urls_xml}</urlset>
+"""
+    with open(SITEMAP_FILE, "w", encoding="utf-8") as f:
+        f.write(sitemap_content)
+    print(f"✅ 已更新 {SITEMAP_FILE}（共收錄 {len(post_entries)} 篇獨立文章）")
+
 def fetch_ig_posts():
     print("開始抓取 Instagram 所有歷史貼文（含多張照片與自動翻頁）...")
     all_posts = []
@@ -51,9 +335,13 @@ def fetch_ig_posts():
         
     print(f"歷史貼文抓取完畢，總共取得 {len(all_posts)} 篇貼文。")
     return all_posts
+
 def update_html():
     posts = fetch_ig_posts()
-    # ====== 1. 處理 Travel & Project Feed ======
+    sitemap_entries = []
+    generated_shortcodes = set()
+
+    # ====== 1. 處理 Travel & Project Feed + 生成獨立文章頁 ======
     for config in FEED_CONFIGS:
         file_path = config["file_path"]
         hashtag = config["hashtag"]
@@ -63,63 +351,82 @@ def update_html():
         if not os.path.exists(file_path):
             print(f"❌ 錯誤：找不到檔案 {file_path}")
             continue
+
         with open(file_path, 'r', encoding='utf-8') as f:
             file_data = f.read()
+
         cards_html = []
         unique_locations = set()
         post_count = 0
+
         for post in posts:
-            caption = post.get('caption') or ''
-            if hashtag not in caption:
+            raw_caption = post.get('caption') or ''
+            if hashtag not in raw_caption:
                 continue
+
+            # 自動轉換 Unicode 特殊粗體字元為標準文字
+            caption = normalize_text(raw_caption)
             permalink = post.get('permalink', '')
-            safe_title = caption.replace('\n', ' ')[:20]
-            
+            timestamp = post.get('timestamp', '')
+            shortcode = extract_shortcode(permalink, post.get('id', post_count))
+
+            # 收集多張輪播圖片（過濾掉 .mp4 影片檔，避免 img 破圖）
             image_urls = []
             media_type = post.get('media_type', '')
-            
             if media_type == 'CAROUSEL_ALBUM':
                 children = post.get('children', {}).get('data', [])
                 for child in children:
-                    child_url = child.get('media_url')
-                    if child_url:
+                    child_url = child.get('media_url', '')
+                    if child_url and '.mp4' not in child_url:
                         image_urls.append(child_url)
-            
-            if not image_urls and post.get('media_url'):
+            if not image_urls and post.get('media_url') and '.mp4' not in post.get('media_url', ''):
                 image_urls.append(post.get('media_url'))
-            photos_html_block = '<div class="feed-photo-carousel" style="width: 100%; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;">'
-            for img_url in image_urls:
-                photos_html_block += f"""
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="{img_url}" alt="Post Photo" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                """
-            photos_html_block += '</div>'
+
             location_match = re.search(r'📍\s*\|\s*([^\n\r]+)', caption)
             if location_match:
                 location_name = location_match.group(1).split('#')[0].strip()
                 unique_locations.add(location_name)
-                loc_attr = f'data-location="{location_name}"'
+                loc_attr = f'data-location="{html.escape(location_name)}"'
                 location_html = f'''
                     <div style="font-size: 13px; color: var(--accent); margin-bottom: 8px; font-weight: bold;">
-                        <i class="fa-solid fa-location-dot"></i> {location_name}
+                        <i class="fa-solid fa-location-dot"></i> {html.escape(location_name)}
                     </div>
                 '''
             else:
+                location_name = ""
                 loc_attr = 'data-location="unknown"'
                 location_html = ''
-            formatted_caption = caption.replace('\n', '<br>')
+
+            seo_title = extract_clean_title(caption, location_name)
+            meta_desc = build_meta_description(caption)
+            formatted_caption = html.escape(caption).replace('\n', '<br>')
+
+            # 生成獨立 HTML 文章頁
+            if shortcode not in generated_shortcodes:
+                post_url, pub_date = generate_post_page(
+                    shortcode, seo_title, meta_desc, location_name,
+                    image_urls, formatted_caption, permalink, timestamp
+                )
+                sitemap_entries.append((post_url, pub_date))
+                generated_shortcodes.add(shortcode)
+
+            photos_html_block = '<div class="feed-photo-carousel" style="width: 100%; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;">'
+            for img_url in image_urls:
+                photos_html_block += f"""
+                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
+                <img src="{img_url}" alt="{html.escape(seo_title)}" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                """
+            photos_html_block += '</div>'
+
             post_html = f"""
                     <div class="feed-card" {loc_attr}>
-                        <!-- 照片區塊 (強制在左邊) -->
                         <div class="feed-photo">
                             {photos_html_block}
                         </div>
-                        
-                        <!-- 文字區塊 (強制在右邊) -->
                         <div class="feed-content">
                             <div class="feed-header">
-                                <h3><span class="en">{safe_title}...</span><span class="lang-zh">{safe_title}...</span></h3>
+                                <h3><a href="posts/{shortcode}.html" style="color: inherit; text-decoration: none;"><span class="en">{html.escape(seo_title)}</span><span class="lang-zh">{html.escape(seo_title)}</span></a></h3>
                             </div>
                             <div class="feed-desc">
                                 {location_html}
@@ -130,10 +437,14 @@ def update_html():
                                     <span class="en">Show more...</span><span class="lang-zh">顯示更多...</span>
                                 </button>
                             </div>
-                            <div class="feed-footer" style="margin-top: 15px;">
+                            <div class="feed-footer" style="margin-top: 15px; gap: 15px;">
                                 <img src="Image/Profile.jpeg" alt="Avatar" class="feed-avatar">
+                                <a href="posts/{shortcode}.html" style="color: var(--primary); text-decoration: none; font-weight: bold;">
+                                    <span class="en">Read Full Post</span><span class="lang-zh">獨立文章頁</span>
+                                </a>
+                                <span style="color: #ccc;">|</span>
                                 <a href="{permalink}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: bold;">
-                                    <span class="en">View on Instagram</span><span class="lang-zh">在 IG 上查看</span>
+                                    <span class="en">Instagram</span><span class="lang-zh">在 IG 查看</span>
                                 </a>
                             </div>
                         </div>
@@ -141,20 +452,22 @@ def update_html():
             """
             cards_html.append(post_html)
             post_count += 1
+
         dropdown_html = ""
         if hashtag == "#urbanwildertravel" and unique_locations:
             options = '<option value="all">All Locations / 全部地區</option>\n'
             for loc in sorted(unique_locations):
-                options += f'                    <option value="{loc}">{loc}</option>\n'
-            
+                options += f'                    <option value="{html.escape(loc)}">{html.escape(loc)}</option>\n'
             dropdown_html = f"""
             <div class="content-dropdown-wrapper" style="margin-bottom: 25px;">
                 <select class="content-select" onchange="filterTravelLocation(this.value)">
 {options}                </select>
             </div>
             """
+
         generated_html = dropdown_html + '\n<div class="feed-list">\n' + "".join(cards_html) + '\n</div>\n'
         print(f"[{hashtag}] 處理完畢，共找到 {post_count} 篇符合的貼文。")
+
         pattern = rf"({re.escape(start_tag)})(.*?)({re.escape(end_tag)})"
         if re.search(pattern, file_data, flags=re.DOTALL):
             file_data = re.sub(pattern, rf"\1\n{generated_html}\n\3", file_data, flags=re.DOTALL)
@@ -163,49 +476,45 @@ def update_html():
             print(f"✅ 已更新 {file_path}")
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
+
     # ====== 2. 處理 Gallery 區塊 ======
     gal_file = GALLERY_CONFIG["file_path"]
     if os.path.exists(gal_file):
         with open(gal_file, 'r', encoding='utf-8') as f:
             gal_data = f.read()
+
         gallery_html = ""
         for cat in GALLERY_CONFIG["categories"]:
             cat_title = cat["title"]
             cat_hashtags = cat["hashtags"]
-            
-            cat_posts = []
-            for post in posts:
-                caption = post.get('caption') or ''
-                if any(tag in caption for tag in cat_hashtags):
-                    cat_posts.append(post)
-                    
+            cat_posts = [p for p in posts if any(tag in (p.get('caption') or '') for tag in cat_hashtags)]
             if not cat_posts:
                 continue
-                
+
             gallery_html += f'                    <div class="gallery-category">\n'
             gallery_html += f'                        <h3>{cat_title}</h3>\n'
             gallery_html += f'                        <div class="gallery-carousel">\n'
-            
+
             for post in cat_posts:
                 permalink = post.get('permalink', '')
                 img_url = ''
-                
                 if post.get('media_type') == 'CAROUSEL_ALBUM':
                     children = post.get('children', {}).get('data', [])
                     if children:
                         img_url = children[0].get('media_url', '')
                 else:
                     img_url = post.get('media_url', '')
-                    
-                if not img_url:
+
+                if not img_url or '.mp4' in img_url:
                     continue
-                    
+
                 gallery_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item">
-                                <img src="{img_url}" alt="{cat_title}">
+                                <img src="{img_url}" alt="{cat_title}" loading="lazy">
                             </a>\n'''
-                                
-            gallery_html += f'                        </div>\n'
-            gallery_html += f'                    </div>\n'
+
+            gallery_html += '                        </div>\n'
+            gallery_html += '                    </div>\n'
+
         pattern_gal = rf'({re.escape(GALLERY_CONFIG["start_tag"])})(.*?)({re.escape(GALLERY_CONFIG["end_tag"])})'
         if re.search(pattern_gal, gal_data, flags=re.DOTALL):
             gal_data = re.sub(pattern_gal, rf'\1\n{gallery_html}\n\3', gal_data, flags=re.DOTALL)
@@ -214,8 +523,10 @@ def update_html():
             print(f"✅ 已更新 {gal_file}")
         else:
             print(f"❌ 錯誤：在 {gal_file} 中找不到 Gallery Start Tag")
-    else:
-        print(f"❌ 錯誤：找不到檔案 {gal_file}")
-    print("🎉 全部 HTML 分頁檔案更新完畢！")
+
+    # ====== 3. 更新 sitemap.xml ======
+    update_sitemap(sitemap_entries)
+    print("🎉 全部 HTML 分頁、獨立文章頁與 Sitemap 更新完畢！")
+
 if __name__ == "__main__":
     update_html()
