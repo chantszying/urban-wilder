@@ -19,14 +19,16 @@ FEED_CONFIGS = [
         "hashtag": "#urbanwildertravel",
         "start_tag": "<!-- IG_TRAVEL_POSTS_START -->",
         "end_tag": "<!-- IG_TRAVEL_POSTS_END -->",
-        "category_label": "Travel Journal"
+        "back_url": "../travel.html",
+        "back_label": "返回旅遊日誌"
     },
     {
         "file_path": "_includes/Project.html",
         "hashtag": "#urbanwilderproject",
         "start_tag": "<!-- IG_PROJECT_POSTS_START -->",
         "end_tag": "<!-- IG_PROJECT_POSTS_END -->",
-        "category_label": "Project"
+        "back_url": "../project.html",
+        "back_label": "返回小小企劃"
     }
 ]
 
@@ -56,11 +58,17 @@ def extract_shortcode(permalink, post_id):
         return match.group(1)
     return str(post_id)
 
+def extract_location(caption):
+    """擷取 📍 | 後方的地點名稱"""
+    location_match = re.search(r'📍\s*\|\s*([^\n\r]+)', caption)
+    if location_match:
+        return location_match.group(1).split('#')[0].strip()
+    return ""
+
 def extract_clean_title(caption, location_name=""):
     """自動擷取貼文第一句有效文字，並結合地點組成 SEO 標題"""
     lines = [line.strip() for line in caption.splitlines() if line.strip() and line.strip() != '.']
     first_line = lines[0] if lines else "Urban Wilder Post"
-    # 移除開頭多餘符號並限制長度
     clean_first = re.sub(r'^[.\s]+', '', first_line)[:45]
     if location_name and location_name not in clean_first:
         return f"{location_name}｜{clean_first}"
@@ -73,14 +81,13 @@ def build_meta_description(caption):
     text = re.sub(r'^[.\s]+', '', text)
     return text[:150] + ("..." if len(text) > 150 else "")
 
-def generate_post_page(shortcode, title, description, location_name, image_urls, formatted_caption, permalink, timestamp):
+def generate_post_page(shortcode, title, description, location_name, image_urls, formatted_caption, permalink, timestamp, back_url, back_label):
     """為單篇貼文生成獨立的 SEO HTML 頁面"""
     os.makedirs(POSTS_DIR, exist_ok=True)
     post_url = f"{SITE_URL}/{POSTS_DIR}/{shortcode}.html"
     pub_date = (timestamp or datetime.utcnow().isoformat())[:10]
     cover_img = image_urls[0] if image_urls else f"{SITE_URL}/Image/Profile.jpeg"
 
-    # 建立 JSON-LD 結構化資料 (BlogPosting)
     json_ld = {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
@@ -250,7 +257,7 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
 </head>
 <body>
     <header>
-        <a href="../index.html#travel"><i class="fa-solid fa-arrow-left"></i> Back to Urban.Wilder</a>
+        <a href="{back_url}"><i class="fa-solid fa-arrow-left"></i> Back to Urban.Wilder</a>
     </header>
     <main class="container">
         <article class="card">
@@ -265,7 +272,7 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
                 {formatted_caption}
             </div>
             <div class="post-actions">
-                <a href="../index.html#travel" class="btn btn-outline">← 返回文章列表</a>
+                <a href="{back_url}" class="btn btn-outline">← {back_label}</a>
                 <a href="{permalink}" target="_blank" rel="noopener" class="btn"><i class="fa-brands fa-instagram"></i> 在 Instagram 查看原文</a>
             </div>
         </article>
@@ -279,7 +286,7 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
     return post_url, pub_date
 
 def update_sitemap(post_entries):
-    """自動更新 sitemap.xml，收錄首頁與所有獨立文章頁"""
+    """自動更新 sitemap.xml，收錄首頁、各主分頁與所有獨立文章頁"""
     today = datetime.utcnow().strftime("%Y-%m-%d")
     urls_xml = f"""  <url>
     <loc>{SITE_URL}/</loc>
@@ -288,7 +295,6 @@ def update_sitemap(post_entries):
     <priority>1.0</priority>
   </url>\n"""
 
-    # 若未來拆分出獨立分頁 (如 cameras.html, travel.html)，自動偵測並加入 sitemap
     for page in ["travel.html", "project.html", "gallery.html", "cameras.html"]:
         if os.path.exists(page):
             urls_xml += f"""  <url>
@@ -347,6 +353,8 @@ def update_html():
         hashtag = config["hashtag"]
         start_tag = config["start_tag"]
         end_tag = config["end_tag"]
+        back_url = config["back_url"]
+        back_label = config["back_label"]
         
         if not os.path.exists(file_path):
             print(f"❌ 錯誤：找不到檔案 {file_path}")
@@ -364,13 +372,11 @@ def update_html():
             if hashtag not in raw_caption:
                 continue
 
-            # 自動轉換 Unicode 特殊粗體字元為標準文字
             caption = normalize_text(raw_caption)
             permalink = post.get('permalink', '')
             timestamp = post.get('timestamp', '')
             shortcode = extract_shortcode(permalink, post.get('id', post_count))
 
-            # 收集多張輪播圖片（過濾掉 .mp4 影片檔，避免 img 破圖）
             image_urls = []
             media_type = post.get('media_type', '')
             if media_type == 'CAROUSEL_ALBUM':
@@ -382,9 +388,8 @@ def update_html():
             if not image_urls and post.get('media_url') and '.mp4' not in post.get('media_url', ''):
                 image_urls.append(post.get('media_url'))
 
-            location_match = re.search(r'📍\s*\|\s*([^\n\r]+)', caption)
-            if location_match:
-                location_name = location_match.group(1).split('#')[0].strip()
+            location_name = extract_location(caption)
+            if location_name:
                 unique_locations.add(location_name)
                 loc_attr = f'data-location="{html.escape(location_name)}"'
                 location_html = f'''
@@ -393,7 +398,6 @@ def update_html():
                     </div>
                 '''
             else:
-                location_name = ""
                 loc_attr = 'data-location="unknown"'
                 location_html = ''
 
@@ -401,11 +405,11 @@ def update_html():
             meta_desc = build_meta_description(caption)
             formatted_caption = html.escape(caption).replace('\n', '<br>')
 
-            # 生成獨立 HTML 文章頁
             if shortcode not in generated_shortcodes:
                 post_url, pub_date = generate_post_page(
                     shortcode, seo_title, meta_desc, location_name,
-                    image_urls, formatted_caption, permalink, timestamp
+                    image_urls, formatted_caption, permalink, timestamp,
+                    back_url, back_label
                 )
                 sitemap_entries.append((post_url, pub_date))
                 generated_shortcodes.add(shortcode)
@@ -477,7 +481,7 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-    # ====== 2. 處理 Gallery 區塊 ======
+    # ====== 2. 處理 Gallery 區塊（優化圖片 alt 描述） ======
     gal_file = GALLERY_CONFIG["file_path"]
     if os.path.exists(gal_file):
         with open(gal_file, 'r', encoding='utf-8') as f:
@@ -508,8 +512,14 @@ def update_html():
                 if not img_url or '.mp4' in img_url:
                     continue
 
+                # 組合更具描述性的圖片 alt 屬性
+                norm_cap = normalize_text(post.get('caption') or '')
+                loc = extract_location(norm_cap)
+                short_title = extract_clean_title(norm_cap, loc)[:35]
+                alt_text = f"{cat_title} - {short_title}" if short_title else cat_title
+
                 gallery_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item">
-                                <img src="{img_url}" alt="{cat_title}" loading="lazy">
+                                <img src="{img_url}" alt="{html.escape(alt_text)}" loading="lazy">
                             </a>\n'''
 
             gallery_html += '                        </div>\n'
