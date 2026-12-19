@@ -105,7 +105,7 @@ active_nav: home
 </style>
 
 <script>
-window.addEventListener('load', function initWildlifeDesign() {
+window.addEventListener('load', function () {
     const stickers = [
         'Image/stickers/花細狹口蛙.png',
         'Image/stickers/斑腿泛樹蛙.png',
@@ -116,9 +116,9 @@ window.addEventListener('load', function initWildlifeDesign() {
 
     // ═══ 👇 可自由微調的參數（單位：px） ═══
     const WATERMARK_MIN_HEIGHT = 42; // 下方水印最小高度（寬度自動等比例縮放）
-    const WATERMARK_MAX_HEIGHT = 58; // 下方水印最大高度
-    const SAFE_PADDING = 28;         // 貼紙與文字/頭像/卡片之間的安全距離（越大離文字越遠）
-    const ROW_GAP = 175;             // 垂直密度（數字越小貼紙越密，類似圖一約 160~185）
+    const WATERMARK_MAX_HEIGHT = 56; // 下方水印最大高度
+    const SAFE_PADDING = 24;         // 貼紙與文字/頭像/卡片之間的安全距離
+    const ROW_GAP = 170;             // 垂直間距（數字越小越密）
 
     // ─── 1. 在上方綠色 Header 整齊排列 5 隻動物 ───
     const header = document.querySelector('header');
@@ -134,83 +134,118 @@ window.addEventListener('load', function initWildlifeDesign() {
         header.appendChild(row);
     }
 
-    // ─── 2. 掃描頁面上所有要避開的「禁區」（頭像、文字、按鈕、白色卡片） ───
-    const protectedSelectors = [
-        '.profile-avatar',
-        '.profile-container h1',
-        '.profile-container h2',
-        '.profile-container h3',
-        '.profile-container p',
-        '.social-icons',
-        '.card',
-        'footer'
-    ];
-    const protectedBoxes = [];
-    document.querySelectorAll(protectedSelectors.join(',')).forEach(el => {
-        const rect = el.getBoundingClientRect();
-        // 只計算目前有顯示的元素（忽略隱藏的另一種語言）
-        if (rect.width > 0 && rect.height > 0) {
-            protectedBoxes.push({
-                left: rect.left + window.scrollX - SAFE_PADDING,
-                right: rect.right + window.scrollX + SAFE_PADDING,
-                top: rect.top + window.scrollY - SAFE_PADDING,
-                bottom: rect.bottom + window.scrollY + SAFE_PADDING
-            });
+    // ─── 2. 洗牌抽圖（確保 5 隻動物平均出現） ───
+    let stickerPool = [];
+    function getNextSticker() {
+        if (stickerPool.length === 0) {
+            stickerPool = [...stickers].sort(() => Math.random() - 0.5);
         }
-    });
-
-    function isInsideProtectedZone(x, y, halfSize) {
-        for (const box of protectedBoxes) {
-            if (
-                x + halfSize > box.left &&
-                x - halfSize < box.right &&
-                y + halfSize > box.top &&
-                y - halfSize < box.bottom
-            ) {
-                return true;
-            }
-        }
-        return false;
+        return stickerPool.pop();
     }
 
-    // ─── 3. 全頁散落水印（自動跳過禁區） ───
-    const navEl = document.querySelector('nav');
-    const bgContainer = document.createElement('div');
-    bgContainer.id = 'wildlife-watermark-bg';
-    bgContainer.setAttribute('aria-hidden', 'true');
-    document.body.insertBefore(bgContainer, document.body.firstChild);
+    // ─── 3. 繪製平均分佈且絕對避開文字的背景水印 ───
+    function renderWatermarks() {
+        const oldBg = document.getElementById('wildlife-watermark-bg');
+        if (oldBg) oldBg.remove();
 
-    const isMobile = window.innerWidth <= 768;
-    const cols = isMobile ? 4 : 7; // 電腦版橫向 7 欄，呈現圖一的豐富密度
-    const startY = navEl ? (navEl.getBoundingClientRect().bottom + window.scrollY + 35) : 300;
-    const totalHeight = Math.max(document.body.scrollHeight, window.innerHeight);
-    const usableHeight = Math.max(200, totalHeight - startY - 40);
-    const rows = Math.max(4, Math.floor(usableHeight / ROW_GAP));
+        // 掃描所有可見的文字、圖片、按鈕與卡片作為禁區
+        const protectedSelectors = [
+            'main.container h1',
+            'main.container h2',
+            'main.container h3',
+            'main.container p',
+            'main.container span.en',
+            'main.container span.lang-zh',
+            'main.container img',
+            'main.container .social-icons',
+            'main.container .card',
+            'footer'
+        ];
+        const protectedBoxes = [];
+        document.querySelectorAll(protectedSelectors.join(',')).forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                protectedBoxes.push({
+                    left: rect.left + window.scrollX - SAFE_PADDING,
+                    right: rect.right + window.scrollX + SAFE_PADDING,
+                    top: rect.top + window.scrollY - SAFE_PADDING,
+                    bottom: rect.bottom + window.scrollY + SAFE_PADDING
+                });
+            }
+        });
 
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            const x = ((c + 0.15 + Math.random() * 0.7) / cols) * window.innerWidth;
-            const y = startY + ((r + 0.15 + Math.random() * 0.7) / rows) * usableHeight;
-            const height = WATERMARK_MIN_HEIGHT + Math.random() * (WATERMARK_MAX_HEIGHT - WATERMARK_MIN_HEIGHT);
-
-            // 若會碰到頭像、文字或白色卡片，直接跳過不貼
-            if (isInsideProtectedZone(x, y, height * 0.75)) continue;
-
-            const img = document.createElement('img');
-            img.src = stickers[Math.floor(Math.random() * stickers.length)];
-            img.className = 'watermark-sticker';
-            img.alt = '';
-
-            const rotate = Math.floor(Math.random() * 44) - 22;
-            const flip = Math.random() > 0.5 ? -1 : 1;
-
-            img.style.left = x + 'px';
-            img.style.top = y + 'px';
-            img.style.height = height + 'px';
-            img.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) scaleX(${flip})`;
-
-            bgContainer.appendChild(img);
+        function isInsideProtectedZone(x, y, halfW, halfH) {
+            for (const box of protectedBoxes) {
+                if (
+                    x + halfW > box.left &&
+                    x - halfW < box.right &&
+                    y + halfH > box.top &&
+                    y - halfH < box.bottom
+                ) {
+                    return true;
+                }
+            }
+            return false;
         }
+
+        const navEl = document.querySelector('nav');
+        const bgContainer = document.createElement('div');
+        bgContainer.id = 'wildlife-watermark-bg';
+        bgContainer.setAttribute('aria-hidden', 'true');
+        document.body.insertBefore(bgContainer, document.body.firstChild);
+
+        const isMobile = window.innerWidth <= 768;
+        const cols = isMobile ? 4 : 7;
+        const cellW = window.innerWidth / cols;
+        const startY = navEl ? (navEl.getBoundingClientRect().bottom + window.scrollY + 40) : 300;
+        const totalHeight = Math.max(document.body.scrollHeight, window.innerHeight);
+        const usableHeight = Math.max(200, totalHeight - startY - 40);
+        const rows = Math.max(4, Math.floor(usableHeight / ROW_GAP));
+        const cellH = usableHeight / rows;
+
+        for (let r = 0; r < rows; r++) {
+            // 奇數排向右錯開半格，讓整體分佈更均勻自然
+            const rowOffset = (r % 2 === 1) ? 0.5 : 0;
+
+            for (let c = 0; c < cols; c++) {
+                const jitterX = (Math.random() - 0.5) * 0.35; // 小幅隨機偏移，避免聚成一團
+                const jitterY = (Math.random() - 0.5) * 0.35;
+
+                const x = (c + 0.5 + rowOffset + jitterX) * cellW;
+                const y = startY + (r + 0.5 + jitterY) * cellH;
+
+                // 避免超出左右邊緣
+                if (x < 40 || x > window.innerWidth - 40) continue;
+
+                const height = WATERMARK_MIN_HEIGHT + Math.random() * (WATERMARK_MAX_HEIGHT - WATERMARK_MIN_HEIGHT);
+
+                // 寬度通常比高度略寬，預留足夠碰撞範圍
+                if (isInsideProtectedZone(x, y, height * 0.9, height * 0.65)) continue;
+
+                const img = document.createElement('img');
+                img.src = getNextSticker();
+                img.className = 'watermark-sticker';
+                img.alt = '';
+
+                const rotate = Math.floor(Math.random() * 36) - 18;
+                const flip = Math.random() > 0.5 ? -1 : 1;
+
+                img.style.left = x + 'px';
+                img.style.top = y + 'px';
+                img.style.height = height + 'px';
+                img.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) scaleX(${flip})`;
+
+                bgContainer.appendChild(img);
+            }
+        }
+    }
+
+    renderWatermarks();
+
+    // 切換語言時，重新偵測文字高度並重繪水印
+    const langBtn = document.getElementById('lang-toggle-btn');
+    if (langBtn) {
+        langBtn.addEventListener('click', () => setTimeout(renderWatermarks, 50));
     }
 });
 </script>
