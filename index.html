@@ -88,7 +88,7 @@ active_nav: home
     .watermark-sticker {
         position: absolute;
         width: auto;          /* 寬度隨高度自動等比例調整 */
-        opacity: 0.22;        /* 👈 調整【下方背景水印】透明度（0.1 最淡 ~ 1.0 不透明） */
+        opacity: 0.4;        /* 👈 調整【下方背景水印】透明度（0.1 最淡 ~ 1.0 不透明） */
         user-select: none;
         mix-blend-mode: multiply;
     }
@@ -115,10 +115,10 @@ window.addEventListener('load', function initWildlifeDesign() {
     ];
 
     // ═══ 👇 調整【下方背景水印】的大小與距離（單位：px） ═══
-    const WATERMARK_MIN_HEIGHT = 40; // 下方水印最小高度（寬度自動等比例縮放）
-    const WATERMARK_MAX_HEIGHT = 58; // 下方水印最大高度（若想全部一樣大，把兩個數字設成一樣即可）
-    const PROFILE_HALF_WIDTH = 390;  // 上半部文字區的一半寬度（越小越靠近文字）
-    const SPREAD_RANGE = 150;        // 水印往外散落的範圍（越小越緊貼文字兩側）
+    const WATERMARK_MIN_HEIGHT = 50; // 下方水印最小高度（寬度自動等比例縮放）
+    const WATERMARK_MAX_HEIGHT = 65; // 下方水印最大高度（若想全部一樣大，把兩個數字設成一樣即可）
+    const PROFILE_HALF_WIDTH = 200;  // 上半部文字區的一半寬度（越小越靠近文字）
+    const SPREAD_RANGE = 90;        // 水印往外散落的範圍（越小越緊貼文字兩側）
 
     // ─── 1. 在上方綠色 Header 整齊排列 5 隻動物 ───
     const header = document.querySelector('header');
