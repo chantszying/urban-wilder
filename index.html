@@ -37,12 +37,11 @@ active_nav: home
 
 {% include Home.html %}
 
-<!-- ─── 首頁頂部動物排排站 + 隨網頁滑動的背景水印 ─── -->
+<!-- ─── 首頁頂部動物排排站 + 只貼在左右兩側留白的背景水印 ─── -->
 <style>
     body {
         position: relative;
     }
-    /* 讓綠色頁首與白色導覽列蓋在背景水印上方，不讓隨機水印跑進去 */
     header {
         position: relative;
         z-index: 10;
@@ -65,7 +64,7 @@ active_nav: home
         flex-wrap: wrap;
     }
     .header-animals-row img {
-        height: 46px;
+        height: 46px; /* 👈 調整上方 5 隻動物的高度大小 */
         width: auto;
         object-fit: contain;
         filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
@@ -75,7 +74,7 @@ active_nav: home
         transform: translateY(-5px) scale(1.1);
     }
 
-    /* 2. 隨網頁一起滑動的背景水印層 */
+    /* 2. 隨網頁滑動的背景水印層 */
     #wildlife-watermark-bg {
         position: absolute;
         top: 0;
@@ -88,7 +87,7 @@ active_nav: home
     }
     .watermark-sticker {
         position: absolute;
-        opacity: 0.22;
+        opacity: 0.22; /* 👈 調整背景水印透明度（0.1 最淡 ~ 1.0 完全不透明） */
         user-select: none;
         mix-blend-mode: multiply;
     }
@@ -99,7 +98,7 @@ active_nav: home
             margin-top: 16px;
         }
         .header-animals-row img {
-            height: 36px;
+            height: 36px; /* 👈 手機版上方 5 隻動物的高度 */
         }
     }
 </style>
@@ -113,6 +112,10 @@ window.addEventListener('load', function initWildlifeDesign() {
         'Image/stickers/花姬蛙.png',
         'Image/stickers/毛墊蜂.png'
     ];
+
+    // 👇 調整背景水印的大小範圍（單位：px）
+    const MIN_SIZE = 42;
+    const MAX_SIZE = 62;
 
     // ─── 1. 在上方綠色 Header 整齊排列 5 隻動物 ───
     const header = document.querySelector('header');
@@ -128,37 +131,58 @@ window.addEventListener('load', function initWildlifeDesign() {
         header.appendChild(row);
     }
 
-    // ─── 2. 建立貼在網頁背景、會跟著滑動的隨機水印 ───
+    // ─── 2. 建立只貼在左右留白處、不擋文字的背景水印 ───
+    const mainEl = document.querySelector('main.container');
+    const navEl = document.querySelector('nav');
+    if (!mainEl) return;
+
+    const mainRect = mainEl.getBoundingClientRect();
+    const leftMarginWidth = mainRect.left;
+    const rightMarginStart = mainRect.right;
+    const rightMarginWidth = window.innerWidth - rightMarginStart;
+
+    // 若左右留白寬度不足（例如手機或窄視窗），就不放背景水印，避免壓到文字
+    if (leftMarginWidth < 70 || rightMarginWidth < 70) return;
+
     const bgContainer = document.createElement('div');
     bgContainer.id = 'wildlife-watermark-bg';
     bgContainer.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(bgContainer, document.body.firstChild);
 
-    const isMobile = window.innerWidth <= 768;
-    const cols = isMobile ? 3 : 6;
+    // 從導覽列下方開始貼，一直貼到網頁底部
+    const startY = navEl ? (navEl.getBoundingClientRect().bottom + window.scrollY + 40) : 300;
     const totalHeight = Math.max(document.body.scrollHeight, window.innerHeight);
-    const rows = Math.max(4, Math.floor(totalHeight / 240));
+    const usableHeight = Math.max(200, totalHeight - startY - 60);
+    const rows = Math.max(3, Math.floor(usableHeight / 200)); // 約每 200px 放一排
+
+    // 左右兩側各放一排
+    const sides = [
+        { minX: 35, maxX: leftMarginWidth - 35 },
+        { minX: rightMarginStart + 35, maxX: window.innerWidth - 35 }
+    ];
 
     for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
+        sides.forEach(side => {
+            if (side.maxX <= side.minX) return;
+
             const img = document.createElement('img');
             img.src = stickers[Math.floor(Math.random() * stickers.length)];
             img.className = 'watermark-sticker';
             img.alt = '';
 
-            const left = (c + 0.15 + Math.random() * 0.7) * (100 / cols);
-            const topPx = (r + 0.2 + Math.random() * 0.6) * (totalHeight / rows);
-            const size = isMobile ? (40 + Math.random() * 14) : (48 + Math.random() * 18);
+            const x = side.minX + Math.random() * (side.maxX - side.minX);
+            const y = startY + (r + 0.15 + Math.random() * 0.7) * (usableHeight / rows);
+            const size = MIN_SIZE + Math.random() * (MAX_SIZE - MIN_SIZE);
             const rotate = Math.floor(Math.random() * 44) - 22;
             const flip = Math.random() > 0.5 ? -1 : 1;
 
-            img.style.left = left + '%';
-            img.style.top = topPx + 'px';
+            img.style.left = x + 'px';
+            img.style.top = y + 'px';
             img.style.width = size + 'px';
             img.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) scaleX(${flip})`;
 
             bgContainer.appendChild(img);
-        }
+        });
     }
 });
 </script>
