@@ -114,12 +114,6 @@ window.addEventListener('load', function () {
         'Image/stickers/毛墊蜂.png'
     ];
 
-    // ═══ 👇 可自由微調的參數（單位：px） ═══
-    const WATERMARK_MIN_HEIGHT = 42; // 下方水印最小高度（寬度自動等比例縮放）
-    const WATERMARK_MAX_HEIGHT = 56; // 下方水印最大高度
-    const SAFE_PADDING = 18;         // 貼紙與頭像、文字、圖標之間的安全距離
-    const ROW_GAP = 150;             // 垂直間距（數字越小越密）
-
     // ─── 1. 在上方綠色 Header 整齊排列 5 隻動物 ───
     const header = document.querySelector('header');
     if (header && !document.querySelector('.header-animals-row')) {
@@ -143,13 +137,22 @@ window.addEventListener('load', function () {
         return stickerPool.pop();
     }
 
-    // ─── 3. 繪製佈滿全頁、精準避開文字且可墊在白色卡片下的背景水印 ───
+    // ─── 3. 繪製佈滿全頁、精準避開文字的背景水印（自動區分電腦／手機） ───
     function renderWatermarks() {
         const oldBg = document.getElementById('wildlife-watermark-bg');
         if (oldBg) oldBg.remove();
 
-        // 只精準鎖定「個人簡介區的文字本體、頭像、單顆社交圖標」作為禁區
-        // 不把 .card 列入禁區，讓貼紙可以自然墊在白色卡片底下
+        const isMobile = window.innerWidth <= 768;
+
+        // ═══ 👇 電腦版 vs 手機版 參數設定（單位：px） ═══
+        // 格式：isMobile ? 手機版數值 : 電腦版數值
+        const MIN_H = isMobile ? 28 : 42;        // 手機版貼紙改小為 28~38px
+        const MAX_H = isMobile ? 38 : 56;
+        const SAFE_PADDING = isMobile ? 6 : 18;  // 手機版縮小安全距離，讓頭像兩側放得下
+        const EDGE_MARGIN = isMobile ? 16 : 40;  // 手機版縮小左右邊緣限制
+        const ROW_GAP = isMobile ? 115 : 165;    // 手機版垂直密度稍微加密
+        const cols = isMobile ? 5 : 7;
+
         const protectedSelectors = [
             'main.container span.en',
             'main.container span.lang-zh',
@@ -171,6 +174,7 @@ window.addEventListener('load', function () {
                 });
             }
         });
+
         function isInsideProtectedZone(x, y, halfW, halfH) {
             for (const box of protectedBoxes) {
                 if (
@@ -191,12 +195,10 @@ window.addEventListener('load', function () {
         bgContainer.setAttribute('aria-hidden', 'true');
         document.body.insertBefore(bgContainer, document.body.firstChild);
 
-        const isMobile = window.innerWidth <= 768;
-        const cols = isMobile ? 4 : 7;
         const cellW = window.innerWidth / cols;
-        const startY = navEl ? (navEl.getBoundingClientRect().bottom + window.scrollY + 35) : 300;
+        const startY = navEl ? (navEl.getBoundingClientRect().bottom + window.scrollY + 25) : 250;
         const totalHeight = Math.max(document.body.scrollHeight, window.innerHeight);
-        const usableHeight = Math.max(200, totalHeight - startY - 40);
+        const usableHeight = Math.max(200, totalHeight - startY - 30);
         const rows = Math.max(4, Math.floor(usableHeight / ROW_GAP));
         const cellH = usableHeight / rows;
 
@@ -210,11 +212,11 @@ window.addEventListener('load', function () {
                 const x = (c + 0.5 + rowOffset + jitterX) * cellW;
                 const y = startY + (r + 0.5 + jitterY) * cellH;
 
-                if (x < 40 || x > window.innerWidth - 40) continue;
+                if (x < EDGE_MARGIN || x > window.innerWidth - EDGE_MARGIN) continue;
 
-                const height = WATERMARK_MIN_HEIGHT + Math.random() * (WATERMARK_MAX_HEIGHT - WATERMARK_MIN_HEIGHT);
+                const height = MIN_H + Math.random() * (MAX_H - MIN_H);
 
-                if (isInsideProtectedZone(x, y, height * 0.85, height * 0.6)) continue;
+                if (isInsideProtectedZone(x, y, height * 0.75, height * 0.55)) continue;
 
                 const img = document.createElement('img');
                 img.src = getNextSticker();
