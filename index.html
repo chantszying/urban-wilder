@@ -117,4 +117,48 @@ window.addEventListener('load', function initWildlifeDesign() {
     // ─── 1. 在上方綠色 Header 整齊排列 5 隻動物 ───
     const header = document.querySelector('header');
     if (header && !document.querySelector('.header-animals-row')) {
-        const row = document.createElement('
+        const row = document.createElement('div');
+        row.className = 'header-animals-row';
+        stickers.forEach(src => {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = '';
+            row.appendChild(img);
+        });
+        header.appendChild(row);
+    }
+
+    // ─── 2. 建立貼在網頁背景、會跟著滑動的隨機水印 ───
+    const bgContainer = document.createElement('div');
+    bgContainer.id = 'wildlife-watermark-bg';
+    bgContainer.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(bgContainer, document.body.firstChild);
+
+    const isMobile = window.innerWidth <= 768;
+    const cols = isMobile ? 3 : 6;
+    const totalHeight = Math.max(document.body.scrollHeight, window.innerHeight);
+    const rows = Math.max(4, Math.floor(totalHeight / 240));
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const img = document.createElement('img');
+            img.src = stickers[Math.floor(Math.random() * stickers.length)];
+            img.className = 'watermark-sticker';
+            img.alt = '';
+
+            const left = (c + 0.15 + Math.random() * 0.7) * (100 / cols);
+            const topPx = (r + 0.2 + Math.random() * 0.6) * (totalHeight / rows);
+            const size = isMobile ? (40 + Math.random() * 14) : (48 + Math.random() * 18);
+            const rotate = Math.floor(Math.random() * 44) - 22;
+            const flip = Math.random() > 0.5 ? -1 : 1;
+
+            img.style.left = left + '%';
+            img.style.top = topPx + 'px';
+            img.style.width = size + 'px';
+            img.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) scaleX(${flip})`;
+
+            bgContainer.appendChild(img);
+        }
+    }
+});
+</script>
