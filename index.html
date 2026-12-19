@@ -37,7 +37,7 @@ active_nav: home
 
 {% include Home.html %}
 
-<!-- ─── 首頁頂部動物排排站 + 只貼在左右兩側留白的背景水印 ─── -->
+<!-- ─── 首頁頂部動物排排站 + 緊貼兩側的背景水印（依高度等比例縮放） ─── -->
 <style>
     body {
         position: relative;
@@ -54,7 +54,7 @@ active_nav: home
         z-index: 2;
     }
 
-    /* 1. 上方深綠色頁首：5 隻動物整齊排列 */
+    /* ═══ 1. 上方綠色格：動物大小設定 ═══ */
     .header-animals-row {
         display: flex;
         justify-content: center;
@@ -64,7 +64,7 @@ active_nav: home
         flex-wrap: wrap;
     }
     .header-animals-row img {
-        height: 46px; /* 👈 調整上方 5 隻動物的高度大小 */
+        height: 48px;         /* 👈 調整【上方綠色格】電腦版動物高度（寬度會自動等比例縮放） */
         width: auto;
         object-fit: contain;
         filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
@@ -74,7 +74,7 @@ active_nav: home
         transform: translateY(-5px) scale(1.1);
     }
 
-    /* 2. 隨網頁滑動的背景水印層 */
+    /* ═══ 2. 下方背景水印：透明度與比例設定 ═══ */
     #wildlife-watermark-bg {
         position: absolute;
         top: 0;
@@ -87,7 +87,8 @@ active_nav: home
     }
     .watermark-sticker {
         position: absolute;
-        opacity: 0.22; /* 👈 調整背景水印透明度（0.1 最淡 ~ 1.0 完全不透明） */
+        width: auto;          /* 寬度隨高度自動等比例調整 */
+        opacity: 0.22;        /* 👈 調整【下方背景水印】透明度（0.1 最淡 ~ 1.0 不透明） */
         user-select: none;
         mix-blend-mode: multiply;
     }
@@ -98,7 +99,7 @@ active_nav: home
             margin-top: 16px;
         }
         .header-animals-row img {
-            height: 36px; /* 👈 手機版上方 5 隻動物的高度 */
+            height: 36px;     /* 👈 調整【上方綠色格】手機版動物高度 */
         }
     }
 </style>
@@ -113,9 +114,11 @@ window.addEventListener('load', function initWildlifeDesign() {
         'Image/stickers/毛墊蜂.png'
     ];
 
-    // 👇 調整背景水印的大小範圍（單位：px）
-    const MIN_SIZE = 42;
-    const MAX_SIZE = 62;
+    // ═══ 👇 調整【下方背景水印】的大小與距離（單位：px） ═══
+    const WATERMARK_MIN_HEIGHT = 40; // 下方水印最小高度（寬度自動等比例縮放）
+    const WATERMARK_MAX_HEIGHT = 58; // 下方水印最大高度（若想全部一樣大，把兩個數字設成一樣即可）
+    const PROFILE_HALF_WIDTH = 390;  // 上半部文字區的一半寬度（越小越靠近文字）
+    const SPREAD_RANGE = 150;        // 水印往外散落的範圍（越小越緊貼文字兩側）
 
     // ─── 1. 在上方綠色 Header 整齊排列 5 隻動物 ───
     const header = document.querySelector('header');
@@ -131,39 +134,40 @@ window.addEventListener('load', function initWildlifeDesign() {
         header.appendChild(row);
     }
 
-    // ─── 2. 建立只貼在左右留白處、不擋文字的背景水印 ───
+    // ─── 2. 建立緊貼文字與卡片兩側、隨網頁滑動的背景水印 ───
     const mainEl = document.querySelector('main.container');
+    const profileEl = document.querySelector('.profile-container');
     const navEl = document.querySelector('nav');
     if (!mainEl) return;
-
-    const mainRect = mainEl.getBoundingClientRect();
-    const leftMarginWidth = mainRect.left;
-    const rightMarginStart = mainRect.right;
-    const rightMarginWidth = window.innerWidth - rightMarginStart;
-
-    // 若左右留白寬度不足（例如手機或窄視窗），就不放背景水印，避免壓到文字
-    if (leftMarginWidth < 70 || rightMarginWidth < 70) return;
 
     const bgContainer = document.createElement('div');
     bgContainer.id = 'wildlife-watermark-bg';
     bgContainer.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(bgContainer, document.body.firstChild);
 
-    // 從導覽列下方開始貼，一直貼到網頁底部
+    const centerX = window.innerWidth / 2;
+    const mainRect = mainEl.getBoundingClientRect();
+    const profileBottomY = profileEl ? (profileEl.getBoundingClientRect().bottom + window.scrollY) : 0;
+
     const startY = navEl ? (navEl.getBoundingClientRect().bottom + window.scrollY + 40) : 300;
     const totalHeight = Math.max(document.body.scrollHeight, window.innerHeight);
     const usableHeight = Math.max(200, totalHeight - startY - 60);
-    const rows = Math.max(3, Math.floor(usableHeight / 200)); // 約每 200px 放一排
-
-    // 左右兩側各放一排
-    const sides = [
-        { minX: 35, maxX: leftMarginWidth - 35 },
-        { minX: rightMarginStart + 35, maxX: window.innerWidth - 35 }
-    ];
+    const rows = Math.max(3, Math.floor(usableHeight / 200));
 
     for (let r = 0; r < rows; r++) {
+        const y = startY + (r + 0.15 + Math.random() * 0.7) * (usableHeight / rows);
+
+        const isProfileZone = profileEl && y < profileBottomY;
+        const leftEdge = isProfileZone ? (centerX - PROFILE_HALF_WIDTH) : mainRect.left;
+        const rightEdge = isProfileZone ? (centerX + PROFILE_HALF_WIDTH) : mainRect.right;
+
+        const sides = [
+            { minX: Math.max(35, leftEdge - SPREAD_RANGE), maxX: leftEdge - 25 },
+            { minX: rightEdge + 25, maxX: Math.min(window.innerWidth - 35, rightEdge + SPREAD_RANGE) }
+        ];
+
         sides.forEach(side => {
-            if (side.maxX <= side.minX) return;
+            if (side.maxX - side.minX < 20) return;
 
             const img = document.createElement('img');
             img.src = stickers[Math.floor(Math.random() * stickers.length)];
@@ -171,14 +175,13 @@ window.addEventListener('load', function initWildlifeDesign() {
             img.alt = '';
 
             const x = side.minX + Math.random() * (side.maxX - side.minX);
-            const y = startY + (r + 0.15 + Math.random() * 0.7) * (usableHeight / rows);
-            const size = MIN_SIZE + Math.random() * (MAX_SIZE - MIN_SIZE);
+            const height = WATERMARK_MIN_HEIGHT + Math.random() * (WATERMARK_MAX_HEIGHT - WATERMARK_MIN_HEIGHT);
             const rotate = Math.floor(Math.random() * 44) - 22;
             const flip = Math.random() > 0.5 ? -1 : 1;
 
             img.style.left = x + 'px';
             img.style.top = y + 'px';
-            img.style.width = size + 'px';
+            img.style.height = height + 'px'; // 改為控制高度，寬度由 CSS width: auto 自動等比例縮放
             img.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) scaleX(${flip})`;
 
             bgContainer.appendChild(img);
