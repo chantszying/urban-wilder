@@ -36,3 +36,72 @@ active_nav: home
 </script>
 
 {% include Home.html %}
+
+<!-- ─── 首頁青蛙與無墊蜂背景水印 ─── -->
+<style>
+    /* 確保首頁內容層級高於背景水印 */
+    header, nav, main.container, footer {
+        position: relative;
+        z-index: 1;
+    }
+    #wildlife-watermark-bg {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none; /* 不阻擋任何滑鼠點擊 */
+        z-index: 0;
+        overflow: hidden;
+    }
+    .watermark-sticker {
+        position: absolute;
+        opacity: 0.22;        /* 水印淡化程度，可依喜好調整 0.15 ~ 0.35 */
+        user-select: none;
+        mix-blend-mode: multiply; /* 讓邊緣自然融入淡藍色背景 */
+    }
+</style>
+
+<div id="wildlife-watermark-bg" aria-hidden="true"></div>
+
+<script>
+(function initWildlifeWatermarks() {
+    const stickers = [
+        'Image/stickers/花細狹口蛙.png',
+        'Image/stickers/斑腿泛樹蛙.png',
+        'Image/stickers/花狹口蛙.png',
+        'Image/stickers/花姬蛙.png',
+        'Image/stickers/毛墊蜂.png'
+    ];
+
+    const container = document.getElementById('wildlife-watermark-bg');
+    if (!container) return;
+
+    // 依螢幕寬度決定水印密度（手機較疏、電腦較豐富）
+    const isMobile = window.innerWidth <= 768;
+    const cols = isMobile ? 3 : 6;
+    const rows = isMobile ? 5 : 4;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const img = document.createElement('img');
+            img.src = stickers[Math.floor(Math.random() * stickers.length)];
+            img.className = 'watermark-sticker';
+            img.alt = '';
+
+            // 在每個網格內隨機微調位置，呈現自然散落感且不重疊
+            const left = (c + 0.15 + Math.random() * 0.7) * (100 / cols);
+            const top = (r + 0.15 + Math.random() * 0.7) * (100 / rows);
+            const size = isMobile ? (42 + Math.random() * 16) : (52 + Math.random() * 20);
+            const rotate = Math.floor(Math.random() * 44) - 22; // -22° 到 +22°
+            const flip = Math.random() > 0.5 ? -1 : 1;          // 隨機左右翻轉
+
+            img.style.left = left + '%';
+            img.style.top = top + '%';
+            img.style.width = size + 'px';
+            img.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) scaleX(${flip})`;
+
+            container.appendChild(img);
+        }
+    }
+})();
+</script>
