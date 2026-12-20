@@ -2,9 +2,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Chewy&family=Rock+Salt&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-/* 只在首頁隱藏原本的深綠色 header，由下方水彩暈染 Hero 取代 */ 
-header {
+/* 只在首頁隱藏原本的深綠色 header 與白色導覽列，由下方水彩暈染 Hero 取代 */
+header, nav {
     display: none !important;
+}
+
+/* 移到 Hero 右上角的中英文切換按鈕 */
+.hero-zine #lang-toggle-btn {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    z-index: 20;
+    background: rgba(247, 249, 242, 0.9);
+    color: #2c3827;
+    border: 1.5px solid #2c3827;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 3px 0 rgba(44, 56, 39, 0.2);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.hero-zine #lang-toggle-btn:hover {
+    background: #ffffff;
+    transform: translateY(-2px);
 }
 
 /* ═══ 1. 頂部滿版 Hero：苔蘚綠水彩暈染 + 白色細點 + 蠟筆標題 ═══ */
@@ -277,7 +300,7 @@ header {
     border-radius: 10px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.065' numOctaves='5' stitchTiles='stitch' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='0.85'%3E%3CfeDistantLight azimuth='45' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
-    opacity: 0.75; /* 👈 可微調棉花紙紋理深淺（0.18 更細滑 ~ 0.32 更立體） */
+    opacity: 0.75; /* 👈 可微調棉花紙紋理深淺 */
     pointer-events: none;
     z-index: 2;
 }
@@ -373,6 +396,16 @@ header {
 }
 
 @media (max-width: 768px) {
+    .hero-zine {
+        padding-top: 64px;
+    }
+    .hero-zine #lang-toggle-btn {
+        top: 14px;
+        right: 14px;
+        padding: 4px 11px;
+        font-size: 0.72rem;
+    }
+
     /* 手機版標籤置中排列，貼紙稍微縮小 */
     .zine-tag {
         position: relative;
@@ -444,7 +477,7 @@ header {
     </defs>
 </svg>
 
-<!-- ─── 區塊 1：頂部滿版綠色水彩暈染 Hero（自動移至導覽列上方取代舊 Header） ─── -->
+<!-- ─── 區塊 1：頂部滿版綠色水彩暈染 Hero（自動移至頂部取代舊 Header 與導覽列） ─── -->
 <section class="hero-zine" id="home-hero-zine">
     <div class="hero-zine-inner">
         <div class="hero-zine-top">ACADEMICS · FILM PHOTOGRAPHY · URBAN WILDLIFE</div>
@@ -588,10 +621,15 @@ header {
 </section>
 
 <script>
-// 自動將新版水彩綠色 Hero 移至導覽列上方，直接取代原本的深綠色 header
+// 自動將新版水彩綠色 Hero 移至頂部，並把中英文切換按鈕搬進 Hero 右上角
 (function () {
     const hero = document.getElementById('home-hero-zine');
     const nav = document.querySelector('nav');
+    const langBtn = document.getElementById('lang-toggle-btn');
+
+    if (hero && langBtn) {
+        hero.appendChild(langBtn);
+    }
     if (hero && nav && nav.parentNode) {
         nav.parentNode.insertBefore(hero, nav);
     }
