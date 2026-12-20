@@ -28,19 +28,25 @@
     box-shadow: 0 8px 20px rgba(23, 59, 60, 0.12) !important;
 }
 
-/* 封面照片區（1:1 正方形裁切，保留多圖橫滑與圓點） */
+/* 封面照片區：強制覆蓋原本的固定高度，消除下方灰色空白 */
 #blog-tab-project .feed-photo {
     width: 100% !important;
     max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     flex: none !important;
     border-right: none !important;
     border-bottom: 1px solid rgba(23, 59, 60, 0.08) !important;
-    background: #f6f7f5 !important;
+    background: #ffffff !important;
     position: relative !important;
+    padding: 0 !important;
 }
 #blog-tab-project .feed-photo-carousel {
+    width: 100% !important;
     aspect-ratio: 1 / 1 !important;
     height: auto !important;
+    min-height: 0 !important;
     scrollbar-width: none;
 }
 #blog-tab-project .feed-photo-carousel::-webkit-scrollbar {
@@ -62,7 +68,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 5px;
-    padding: 7px 6px 5px;
+    padding: 8px 6px 6px;
     background: #ffffff;
 }
 #blog-tab-project .carousel-dot {
@@ -84,11 +90,11 @@
     display: none !important;
 }
 
-/* 標題區塊 */
+/* 標題區塊（清除原本每行底下的橫線） */
 #blog-tab-project .feed-content {
     width: 100% !important;
     flex: 1 !important;
-    padding: 13px 14px 15px !important;
+    padding: 12px 12px 14px !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
@@ -101,20 +107,26 @@
     border: none !important;
 }
 #blog-tab-project .feed-header h3 {
-    font-size: 0.94rem !important;
+    font-size: 0.92rem !important;
     line-height: 1.45 !important;
     margin: 0 !important;
     padding: 0 !important;
-    border-bottom: none !important;
+    border: none !important;
+    text-decoration: none !important;
+    background: none !important;
     color: #173b3c !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 3 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
 }
+#blog-tab-project .feed-header h3 a,
+#blog-tab-project .feed-header h3 span {
+    border: none !important;
+    text-decoration: none !important;
+}
 #blog-tab-project .feed-card:hover .feed-header h3 a {
     color: #2e5947 !important;
-    text-decoration: underline !important;
 }
 
 /* 手機版：兩格一行 */
@@ -127,7 +139,7 @@
         padding: 10px 10px 12px !important;
     }
     #blog-tab-project .feed-header h3 {
-        font-size: 0.84rem !important;
+        font-size: 0.82rem !important;
     }
 }
 </style>
