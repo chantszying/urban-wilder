@@ -119,13 +119,13 @@ header {
     opacity: 0.85;
 }
 
-/* 漂浮可點擊標籤盒 */
+/* 漂浮可點擊標籤盒（以左上角迷你貼紙取代原本的棕色方格） */
 .zine-tag {
     position: absolute;
     background: rgba(247, 249, 242, 0.94);
     color: #2c3827;
     border: 1.5px solid #2c3827;
-    padding: 5px 12px;
+    padding: 5px 12px 5px 16px;
     font-family: 'Space Mono', monospace;
     font-size: 0.76rem;
     font-weight: 700;
@@ -139,32 +139,21 @@ header {
     transform: translateY(-3px) rotate(-1deg);
     background: #ffffff;
 }
-.zine-tag::before {
-    content: "";
+.tag-mini-sticker {
     position: absolute;
-    top: -5px;
-    left: -5px;
-    width: 9px;
-    height: 9px;
-    background: #5c3a47;
+    top: -18px;
+    left: -16px;
+    height: 32px;
+    width: auto;
+    transform: rotate(-10deg);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.22));
+    pointer-events: none;
 }
 .tag-1 { top: 16%; left: 6%; }
 .tag-2 { top: 38%; left: 15%; }
 .tag-3 { top: 22%; right: 10%; }
-.tag-4 { bottom: 18%; right: 6%; }
-.tag-5 { bottom: 16%; left: 8%; }
-
-/* 疊在 Urban Wildlife 標籤右上角的迷你貼紙 */
-.tag-mini-sticker {
-    position: absolute;
-    top: -22px;
-    right: -14px;
-    height: 34px;
-    width: auto;
-    transform: rotate(10deg);
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.22));
-    pointer-events: none;
-}
+.tag-4 { bottom: 10%; right: 4%; }
+.tag-5 { bottom: 10%; left: 4%; }
 
 /* ═══ 2. 中間區塊：藍曬 × 鋸齒郵票邊緣 135 幻燈片 ═══ */
 .slide-section {
@@ -384,7 +373,7 @@ header {
 }
 
 @media (max-width: 768px) {
-    /* 手機版改為整齊置中排列在頭像上方 */
+    /* 手機版標籤置中排列，貼紙稍微縮小 */
     .zine-tag {
         position: relative;
         top: auto;
@@ -392,20 +381,52 @@ header {
         right: auto;
         bottom: auto;
         display: inline-block;
-        margin: 6px 6px 8px;
-        padding: 4px 10px;
+        margin: 10px 8px 6px;
+        padding: 4px 10px 4px 14px;
         font-size: 0.7rem;
     }
     .tag-mini-sticker {
-        height: 26px;
-        top: -16px;
-        right: -10px;
+        height: 24px;
+        top: -14px;
+        left: -12px;
     }
     .hero-portrait-wrap {
         display: block;
         width: fit-content;
         margin: 14px auto 18px;
     }
+
+    /* 手機版藍曬幻燈片：兩格為一行 */
+    .slide-section {
+        padding: 36px 14px 44px;
+    }
+    .slide-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+    .slide-mount {
+        padding: 14px 12px 16px;
+    }
+    .slide-header {
+        font-size: 0.55rem;
+        margin-bottom: 6px;
+    }
+    .slide-window {
+        margin-bottom: 10px;
+    }
+    .slide-info-title {
+        font-size: 0.86rem;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .slide-info-tag {
+        font-size: 0.62rem;
+    }
+    .slide-info-desc {
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
     .about-editorial { grid-template-columns: 1fr; }
     .about-photo-col .main-photo { border-radius: 10px 10px 0 0; max-height: 280px; }
     .about-overlap-sticker { top: -18px; right: 12px; height: 70px; }
@@ -430,14 +451,26 @@ header {
         <div class="hero-zine-sub">RESEARCHER &amp; VISUAL STORYTELLER</div>
 
         <!-- 5 大主題可點擊標籤（CV 尚未公開前可先將 cv.html 暫改為 #about-me） -->
-        <a href="cv.html" class="zine-tag tag-1">Environmental Science</a>
-        <a href="cameras.html" class="zine-tag tag-2">135 &amp; 120 Film</a>
-        <a href="project.html" class="zine-tag tag-3">Cyanotype</a>
-        <a href="gallery.html" class="zine-tag tag-4">
-            Urban Wildlife
+        <a href="cv.html" class="zine-tag tag-1">
             <img src="Image/stickers/花細狹口蛙.png" alt="" class="tag-mini-sticker">
+            Environmental Science
         </a>
-        <a href="travel.html" class="zine-tag tag-5">Field &amp; Travel</a>
+        <a href="cameras.html" class="zine-tag tag-2">
+            <img src="Image/stickers/斑腿泛樹蛙.png" alt="" class="tag-mini-sticker">
+            135 &amp; 120 Film
+        </a>
+        <a href="project.html" class="zine-tag tag-3">
+            <img src="Image/stickers/花狹口蛙.png" alt="" class="tag-mini-sticker">
+            Cyanotype
+        </a>
+        <a href="gallery.html" class="zine-tag tag-4">
+            <img src="Image/stickers/毛墊蜂.png" alt="" class="tag-mini-sticker">
+            Urban Wildlife
+        </a>
+        <a href="travel.html" class="zine-tag tag-5">
+            <img src="Image/stickers/花姬蛙.png" alt="" class="tag-mini-sticker">
+            Field &amp; Travel
+        </a>
 
         <div class="hero-portrait-wrap">
             <img src="Image/Profile.jpeg" alt="Chan Tsz Ying 陳芷瑩">
