@@ -8,26 +8,31 @@ header, nav {
 }
 
 /* 移到 Hero 右上角的中英文切換按鈕 */
-.hero-zine #lang-toggle-btn {
+/* 移到 Hero 右上角的中英文切換按鈕（鎖定顏色防止 focus 變全白） */
+.hero-zine #lang-toggle-btn,
+.hero-zine #lang-toggle-btn:hover,
+.hero-zine #lang-toggle-btn:focus,
+.hero-zine #lang-toggle-btn:active {
     position: absolute;
     top: 20px;
     right: 24px;
     z-index: 20;
-    background: rgba(247, 249, 242, 0.9);
-    color: #2c3827;
-    border: 1.5px solid #2c3827;
-    border-radius: 20px;
-    padding: 5px 14px;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 2px 3px 0 rgba(44, 56, 39, 0.2);
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    background: rgba(247, 249, 242, 0.94) !important;
+    color: #2c3827 !important;
+    border: 1.5px solid #2c3827 !important;
+    border-radius: 20px !important;
+    padding: 5px 14px !important;
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    box-shadow: 2px 3px 0 rgba(44, 56, 39, 0.2) !important;
+    outline: none !important;
+    transition: transform 0.2s ease, background-color 0.2s ease !important;
 }
 .hero-zine #lang-toggle-btn:hover {
-    background: #ffffff;
-    transform: translateY(-2px);
+    background: #ffffff !important;
+    transform: translateY(-2px) !important;
 }
 
 /* ═══ 1. 頂部滿版 Hero：苔蘚綠水彩暈染 + 白色細點 + 蠟筆標題 ═══ */
@@ -632,6 +637,7 @@ header, nav {
     }
     if (hero && nav && nav.parentNode) {
         nav.parentNode.insertBefore(hero, nav);
+        langBtn.addEventListener('click', function () { setTimeout(function () { langBtn.blur(); }, 50); });
     }
 })();
 </script>
