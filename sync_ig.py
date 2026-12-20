@@ -474,7 +474,8 @@ def update_html():
 
             location_name = extract_location(caption)
             country_name = extract_country(location_name)
-            loc_attr = f'data-location="{html.escape(country_name)}"'
+            city_name = location_name.split(",")[0].strip() if location_name else "Other"
+            loc_attr = f'data-location="{html.escape(country_name)}" data-city="{html.escape(city_name)}"'
             if location_name:
                 location_html = f'''
                     <div style="font-size: 13px; color: var(--accent); margin-bottom: 8px; font-weight: bold;">
@@ -544,64 +545,65 @@ def update_html():
         if cover_path:
             save_top_liked_cover(matched_posts, cover_path)
 
-        # 針對 Travel Blog 生成「國家剪貼簿目錄」＋「點擊後展開的遊記列表」
+        # 針對 Travel Blog 生成「Welcome to the Blog 國家目錄」＋「點擊後展開的遊記列表（含右上角 SORT BY 城市）」
         if hashtag == "#urbanwildertravel":
             loc_groups = {}
+            loc_cities = {}
             for p in matched_posts:
                 cap = normalize_text(p.get('caption') or '')
-                loc = extract_country(extract_location(cap))
-                loc_groups.setdefault(loc, []).append(p)
+                raw_loc = extract_location(cap)
+                country = extract_country(raw_loc)
+                city = raw_loc.split(",")[0].strip() if raw_loc else "Other"
+                loc_groups.setdefault(country, []).append(p)
+                loc_cities.setdefault(country, set()).add(city)
 
-            scrapbook_cards = []
-            for loc in sorted(loc_groups.keys()):
-                sorted_p = sorted(loc_groups[loc], key=lambda x: x.get('like_count') or 0, reverse=True)
-                top_imgs = []
+            country_cards = []
+            for country in sorted(loc_groups.keys()):
+                sorted_p = sorted(loc_groups[country], key=lambda x: x.get('like_count') or 0, reverse=True)
+                cover_img = ""
                 for p in sorted_p:
                     img = get_first_image_url(p)
-                    if img and img not in top_imgs:
-                        top_imgs.append(img)
-                    if len(top_imgs) >= 2:
+                    if img:
+                        cover_img = img
                         break
-                if not top_imgs:
+                if not cover_img:
                     continue
 
-                if len(top_imgs) >= 2:
-                    photos_slot = f'''
-                        <div class="scrapbook-photos has-two">
-                            <span class="washi-tape"></span>
-                            <img src="{top_imgs[1]}" alt="{html.escape(loc)}" class="scrapbook-photo-sub" loading="lazy">
-                            <img src="{top_imgs[0]}" alt="{html.escape(loc)}" class="scrapbook-photo-main" loading="lazy">
-                        </div>'''
-                else:
-                    photos_slot = f'''
-                        <div class="scrapbook-photos">
-                            <span class="washi-tape"></span>
-                            <img src="{top_imgs[0]}" alt="{html.escape(loc)}" class="scrapbook-photo-main" loading="lazy">
-                        </div>'''
-
-                post_num = len(loc_groups[loc])
-                scrapbook_cards.append(f'''
-                    <div class="country-scrapbook-card" data-country="{html.escape(loc)}" onclick="openCountryBlog(this.dataset.country)">
-                        {photos_slot}
-                        <h3 class="country-name">{html.escape(loc)}</h3>
-                        <div class="country-cta">
-                            <span class="en">READ {post_num} STORIES ▸</span>
-                            <span class="lang-zh">查看 {post_num} 篇遊記 ▸</span>
+                post_num = len(loc_groups[country])
+                cities_str = " · ".join(sorted(loc_cities[country]))
+                country_cards.append(f'''
+                    <div class="country-card" data-country="{html.escape(country)}" onclick="openCountryBlog(this.dataset.country)">
+                        <div class="country-card-img-wrap">
+                            <img src="{cover_img}" alt="{html.escape(country)}" loading="lazy">
                         </div>
+                        <h3 class="country-card-title">{html.escape(country)}</h3>
+                        <p class="country-card-meta">
+                            {html.escape(cities_str)}<br>
+                            <span class="en">{post_num} stories</span>
+                            <span class="lang-zh">共 {post_num} 篇遊記</span>
+                        </p>
+                        <span class="country-read-btn">READ MORE</span>
                     </div>''')
 
             generated_html = f'''
-            <div class="travel-scrapbook-wrapper">
-                <div class="travel-scrapbook-grid" id="travel-country-grid">
-                    {"".join(scrapbook_cards)}
+            <div class="travel-editorial-wrapper">
+                <div id="travel-grid-view">
+                    <h2 class="travel-main-title">Welcome to the Blog</h2>
+                    <div class="travel-country-grid">
+                        {"".join(country_cards)}
+                    </div>
                 </div>
                 <div id="travel-posts-view" style="display: none;">
-                    <div class="country-view-bar">
-                        <button class="back-to-countries-btn" onclick="closeCountryBlog()">
-                            <span class="en">← All Destinations</span>
-                            <span class="lang-zh">← 返回國家目錄</span>
+                    <div class="country-view-header">
+                        <button class="back-btn-pill" onclick="closeCountryBlog()">
+                            <span class="en">← Back</span>
+                            <span class="lang-zh">← 上一頁</span>
                         </button>
-                        <h2 class="active-country-heading" id="active-country-heading"></h2>
+                        <h2 class="active-country-title" id="active-country-title"></h2>
+                        <div class="sort-by-box">
+                            <div class="sort-by-label">SORT BY</div>
+                            <div class="sort-by-cities" id="sort-by-cities"></div>
+                        </div>
                     </div>
                     <div class="feed-list">
                         {"".join(cards_html)}
