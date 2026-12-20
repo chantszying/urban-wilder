@@ -1,102 +1,479 @@
-<div id="home" class="page-section active">
-    <div class="profile-container">
-        <!-- 🚨 需要您修改：個人頭像圖片網址 🚨 -->
-        <img src="Image/Profile.jpeg" class="profile-avatar" alt="Profile Avatar">
-        
-        <!-- 🚨 需要您修改：您的名字 🚨 -->
-        <h2>
-            <span class="en">Hello, I'm Chan Tsz Ying</span>
-            <span class="lang-zh">你好，我是 Chan Tsz Ying</span>
-        </h2>
+<!-- 載入手寫感與打字機字體 -->
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Chewy&family=Rock+Salt&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ 1. 頂部 Hero：苔蘚綠水彩暈染 + 白色細點 + 蠟筆標題 ═══ */
+.hero-zine {
+    position: relative;
+    background-color: #74885c;
+    background-image:
+        radial-gradient(circle at 12% 24%, rgba(255, 253, 238, 0.55) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 26% 78%, rgba(255, 253, 238, 0.45) 1px, transparent 2px),
+        radial-gradient(circle at 44% 16%, rgba(255, 253, 238, 0.5) 1.5px, transparent 2.5px),
+        radial-gradient(circle at 68% 82%, rgba(255, 253, 238, 0.55) 1.2px, transparent 2.2px),
+        radial-gradient(circle at 84% 28%, rgba(255, 253, 238, 0.48) 1px, transparent 2px),
+        radial-gradient(circle at 91% 72%, rgba(255, 253, 238, 0.5) 1.4px, transparent 2.4px),
+        radial-gradient(circle at 18% 58%, rgba(255, 253, 238, 0.35) 0.9px, transparent 1.8px),
+        radial-gradient(circle at 75% 48%, rgba(255, 253, 238, 0.4) 1px, transparent 2px),
+        radial-gradient(ellipse 80% 70% at 15% 15%, rgba(168, 184, 128, 0.55) 0%, transparent 65%),
+        radial-gradient(ellipse 75% 80% at 85% 85%, rgba(84, 104, 62, 0.55) 0%, transparent 65%);
+    color: #f4f6ee;
+    padding: 64px 24px 56px;
+    border-radius: 16px;
+    text-align: center;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(45, 58, 38, 0.16);
+    margin-bottom: 56px;
+}
+
+/* 全幅無接縫水彩雲霧層 */
+.hero-zine::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' preserveAspectRatio='none'%3E%3Cfilter id='wc'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.016' numOctaves='5' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0.32 0 0 0 0.36  0 0.34 0 0 0.44  0 0 0.22 0 0.26  0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23wc)'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    mix-blend-mode: soft-light;
+    opacity: 0.9;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 極輕微的紙張霧面感 */
+.hero-zine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='mist'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23mist)' opacity='0.14'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-zine > * {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-zine-top {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.92;
+    margin-bottom: 4px;
+}
+.hero-zine-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    opacity: 0.82;
+    margin-bottom: 22px;
+}
+
+.hero-portrait-wrap {
+    position: relative;
+    display: inline-block;
+    padding: 6px;
+    background: #f4f6ee;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    margin-bottom: 18px;
+}
+.hero-portrait-wrap img {
+    display: block;
+    width: 118px;
+    height: 150px;
+    object-fit: cover;
+    filter: grayscale(15%) contrast(1.05);
+}
+
+/* 蠟筆／乾麥克筆粗糙質感標題 */
+.hero-hand-title {
+    font-family: 'Rock Salt', 'Caveat', cursive;
+    font-size: clamp(2rem, 5.2vw, 3.6rem);
+    letter-spacing: 0.08em;
+    color: #f7f9f2;
+    margin: 12px 0 22px;
+    line-height: 1.3;
+    filter: url(#crayon-texture) drop-shadow(2px 3px 0 rgba(40, 52, 34, 0.3));
+}
+
+.hero-zine-footer {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    opacity: 0.92;
+}
+
+/* 漂浮標籤盒 */
+.zine-tag {
+    position: absolute;
+    background: rgba(247, 249, 242, 0.94);
+    color: #2c3827;
+    border: 1.5px solid #2c3827;
+    padding: 5px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    box-shadow: 2px 3px 0 rgba(44, 56, 39, 0.22);
+    z-index: 2;
+}
+.zine-tag::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    background: #5c3a47;
+}
+.tag-1 { top: 22%; left: 8%; }
+.tag-2 { top: 38%; left: 19%; }
+.tag-3 { top: 32%; right: 14%; }
+.tag-4 { bottom: 18%; right: 8%; }
+
+/* ═══ 2. 中間區塊：藍曬 × 鋸齒郵票邊緣 135 幻燈片 ═══ */
+.slide-section {
+    background: linear-gradient(180deg, #7492b3 0%, #8ea8c3 60%, #d4dce4 100%);
+    padding: 54px 28px 60px;
+    border-radius: 16px;
+    margin-bottom: 60px;
+    text-align: center;
+}
+.slide-section-title {
+    font-family: 'Space Mono', monospace;
+    color: #f4f7fb;
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+}
+
+.slide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+    max-width: 960px;
+    margin: 0 auto;
+    filter: drop-shadow(0 8px 16px rgba(25, 45, 75, 0.25));
+}
+
+.slide-mount {
+    display: block;
+    text-decoration: none;
+    background: #f5f4ef;
+    padding: 20px 20px 22px;
+    transition: transform 0.25s ease;
+    text-align: left;
+    color: #1f3b64;
+    -webkit-mask:
+        linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat,
+        radial-gradient(4px at 4px 4px, #0000 94%, #000) -4px -4px / 12px 12px repeat;
+    mask:
+        linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat,
+        radial-gradient(4px at 4px 4px, #0000 94%, #000) -4px -4px / 12px 12px repeat;
+}
+.slide-mount:hover {
+    transform: translateY(-6px) rotate(-0.8deg);
+}
+
+.slide-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: #8c8980;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+}
+
+.slide-window {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #1d4273;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+    margin-bottom: 14px;
+}
+.slide-window img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.15) brightness(1.05);
+    mix-blend-mode: screen;
+    opacity: 0.92;
+    transition: transform 0.35s ease;
+}
+.slide-mount:hover .slide-window img {
+    transform: scale(1.05);
+}
+
+.slide-info-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e4273;
+    margin: 0 0 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+.slide-info-tag {
+    font-size: 0.72rem;
+    color: #5b79a1;
+}
+.slide-info-desc {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #466082;
+    margin: 0;
+}
+
+/* ═══ 3. 個人介紹：柔軟棉花紙（Cotton Paper）質感 ═══ */
+.about-editorial {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    background-color: #f5f4f0;
+    border: 1px solid #e6e4dc;
+    border-radius: 10px;
+    overflow: visible;
+    box-shadow:
+        0 12px 28px rgba(45, 42, 36, 0.08),
+        0 2px 6px rgba(45, 42, 36, 0.04);
+    margin-bottom: 44px;
+    position: relative;
+}
+
+/* 柔軟有機的棉花紙凹凸紋理 */
+.about-editorial::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.065' numOctaves='5' stitchTiles='stitch' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='0.85'%3E%3CfeDistantLight azimuth='45' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: 0.75; /* 👈 可微調棉花紙紋理深淺（0.18 更細滑 ~ 0.32 更立體） */
+    pointer-events: none;
+    z-index: 2;
+}
+
+.about-photo-col {
+    position: relative;
+    min-height: 320px;
+}
+.about-photo-col .main-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px 0 0 10px;
+    display: block;
+}
+.about-overlap-sticker {
+    position: absolute;
+    top: -26px;
+    right: -24px;
+    height: 92px;
+    width: auto;
+    z-index: 4;
+    transform: rotate(12deg);
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.18));
+    pointer-events: none;
+}
+.about-text-col {
+    padding: 40px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 3;
+}
+.about-title {
+    font-family: 'Chewy', cursive;
+    font-size: 2.5rem;
+    letter-spacing: 0.04em;
+    color: #2e5947; /* 若想跟圖中一樣用暖橘色，可改成 #d96b27 */
+    margin: 0 0 14px;
+    line-height: 1.1;
+    /* 微微凹版印刷（Letterpress）效果 */
+    text-shadow: 0 1px 0 rgba(255,255,255,0.85), 0 -1px 1px rgba(0,0,0,0.12);
+}
+.about-text-col p {
+    color: #444d48;
+    line-height: 1.8;
+    font-size: 0.96rem;
+    margin-bottom: 14px;
+}
+.about-socials {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+}
+.about-socials a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e9e7df;
+    color: #2e5947;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+}
+.about-socials a:hover {
+    background: #2e5947;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* ═══ 4. CV 區塊包裝 ═══ */
+.home-cv-wrapper {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+}
+
+@media (max-width: 768px) {
+    .zine-tag { display: none; }
+    .about-editorial { grid-template-columns: 1fr; }
+    .about-photo-col .main-photo { border-radius: 10px 10px 0 0; max-height: 280px; }
+    .about-overlap-sticker { top: -18px; right: 12px; height: 70px; }
+    .about-text-col { padding: 28px 24px; }
+    .home-cv-wrapper { padding: 24px 20px; }
+}
+</style>
+
+<!-- 隱形 SVG 濾鏡：讓標題呈現蠟筆／乾麥克筆的粗糙邊緣質感 -->
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+    <defs>
+        <filter id="crayon-texture" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
+<!-- 讓字體邊緣呈現微幅不規則的蠟筆筆觸（scale 越大越粗糙，建議 2.5 ~ 4.5） -->
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>
+
+<!-- ─── 區塊 1：頂部綠色水彩暈染 Hero ─── -->
+<section class="hero-zine">
+    <div class="hero-zine-top">ACADEMICS · FILM PHOTOGRAPHY · URBAN WILDLIFE</div>
+    <div class="hero-zine-sub">RESEARCHER &amp; VISUAL STORYTELLER</div>
+
+    <div class="zine-tag tag-1">Environmental Science</div>
+    <div class="zine-tag tag-2">135 &amp; 120 Film</div>
+    <div class="zine-tag tag-3">Cyanotype</div>
+    <div class="zine-tag tag-4">Urban Wildlife</div>
+
+    <div class="hero-portrait-wrap">
+        <img src="Image/Profile.jpeg" alt="Chan Tsz Ying 陳芷瑩">
     </div>
 
-    <!-- 社群與外連圖標清單 -->
-    <div class="social-icons">
-        <a href="https://scholar.google.com/" target="_blank" class="social-icon" title="Google Scholar">
-            <i class="fa-solid fa-graduation-cap"></i>
-        </a>
-        <a href="https://www.instagram.com/urban.wilder/" target="_blank" class="social-icon" title="Instagram">
-            <i class="fa-brands fa-instagram"></i>
-        </a>
-        <a href="https://www.lomography.hk/homes/urbanwilder" target="_blank" class="social-icon" title="Lomography">
-            <i class="fa-solid fa-camera-retro"></i>
-        </a>
+    <h1 class="hero-hand-title">* URBAN WILDER *</h1>
+
+    <div class="hero-zine-footer">
+        <div>CHAN TSZ YING · 陳芷瑩</div>
+        <div>2026</div>
+    </div>
+</section>
+
+<!-- ─── 區塊 2：藍曬 × 鋸齒邊緣 135 幻燈片分頁導覽 ─── -->
+<section class="slide-section">
+    <div class="slide-section-title">
+        <span class="en">35mm Cyanotype Index · Select a Slide</span>
+        <span class="lang-zh">135 藍曬幻燈片目錄 · 點擊進入分頁</span>
     </div>
 
-    <!-- 🚨 需要您修改：您的簡短自我介紹 🚨 -->
-    <p style="max-width: 600px; margin: 10px auto; color: var(--text-light);">
-        <span class="en">
-            Welcome to my personal corner of the internet where I share my academic research, film photography, and encounters with urban wildlife. My passion for nature and environmental issues was sparked by a memorable freshwater and amphibian eco-tour. This experience left a lasting impression on me, leading me to pursue a Bachelor's degree in Environmental Management at HKBU, a Master's degree in Environmental Management at HKU, and eventually begin my MPhil studies.
-        </span>
-        <span class="lang-zh">
-            歡迎來到我的個人網站，我會在這裡分享我的學術研究、底片攝影，以及與城市野生動物的相遇。我對自然與環境議題的熱情，源自於一次難忘的淡水與兩棲動物生態導覽。那次經驗令我印象深刻，並啟發我先後在香港浸會大學（HKBU）完成環境管理學士學位、在香港大學（HKU）取得環境管理碩士學位，最終展開我的哲學碩士（MPhil）研究旅程。
-        </span>
-    </p>
+    <div class="slide-grid">
+        <!-- 幻燈片 01：旅遊日誌 -->
+        <a href="travel.html" class="slide-mount">
+            <div class="slide-header"><span>KODACHROME 135</span><span>01A</span></div>
+            <div class="slide-window">
+                <img src="Image/Profile.jpeg" alt="Travel Blog">
+            </div>
+            <div class="slide-info-title">
+                <span><span class="en">Travel Blog</span><span class="lang-zh">旅遊日誌</span></span>
+                <span class="slide-info-tag">IG SYNC</span>
+            </div>
+            <p class="slide-info-desc">
+                <span class="en">Field notes, travel culture &amp; stories across regions.</span>
+                <span class="lang-zh">各地旅遊文化、田野觀察與旅途隨筆。</span>
+            </p>
+        </a>
 
-    <!-- 🚨 💬 Let's Work Together 合作與交流區塊🚨  -->
-    <div class="card" style="text-align: left; max-width: 700px; margin: 30px auto;">
-        <h3 style="text-align: center; color: var(--primary); margin-bottom: 15px;">
-            <span class="en">Let's Work Together & Connect</span>
-            <span class="lang-zh">一起交流與合作</span>
-        </h3>
-        <p style="text-align: center; color: var(--text-light); margin-bottom: 25px;">
-            <span class="en">If you are also interested in nature, ecology, film photography, or creative projects, feel free to reach out via Instagram (<a href="https://www.instagram.com/urban.wilder/" target="_blank" style="color: var(--accent); font-weight: bold;">@urban.wilder</a>)! I am currently looking forward to the following forms of exchange:</span>
-            <span class="lang-zh">如果你對生態、底片攝影或各種有趣的企劃感興趣，歡迎透過 Instagram (<a href="https://www.instagram.com/urban.wilder/" target="_blank" style="color: var(--accent); font-weight: bold;">@urban.wilder</a>) 找我聊聊天！目前特別期待以下形式的交流：</span>
+        <!-- 幻燈片 02：小小企劃 -->
+        <a href="project.html" class="slide-mount">
+            <div class="slide-header"><span>CYANOTYPE LAB</span><span>02A</span></div>
+            <div class="slide-window">
+                <img src="Image/Profile.jpeg" alt="Projects">
+            </div>
+            <div class="slide-info-title">
+                <span><span class="en">Projects</span><span class="lang-zh">小小企劃</span></span>
+                <span class="slide-info-tag">CRAFT</span>
+            </div>
+            <p class="slide-info-desc">
+                <span class="en">Cyanotype prints, wildlife stamps &amp; creative experiments.</span>
+                <span class="lang-zh">藍曬創作、無墊蜂印花與手作生態企劃。</span>
+            </p>
+        </a>
+
+        <!-- 幻燈片 03：相片集 -->
+        <a href="gallery.html" class="slide-mount">
+            <div class="slide-header"><span>URBAN WILDLIFE</span><span>03A</span></div>
+            <div class="slide-window">
+                <img src="Image/Profile.jpeg" alt="My Gallery">
+            </div>
+            <div class="slide-info-title">
+                <span><span class="en">My Gallery</span><span class="lang-zh">相片集</span></span>
+                <span class="slide-info-tag">ARCHIVE</span>
+            </div>
+            <p class="slide-info-desc">
+                <span class="en">Film frames, cats &amp; dogs, bees, wasps &amp; butterflies.</span>
+                <span class="lang-zh">底片攝影、貓狗、蜂類與蝴蝶生態紀錄。</span>
+            </p>
+        </a>
+
+        <!-- 幻燈片 04：相機與菲林 -->
+        <a href="cameras.html" class="slide-mount">
+            <div class="slide-header"><span>ANALOG GEAR</span><span>04A</span></div>
+            <div class="slide-window">
+                <img src="Image/Profile.jpeg" alt="Cameras and Films">
+            </div>
+            <div class="slide-info-title">
+                <span><span class="en">Cameras</span><span class="lang-zh">相機與菲林</span></span>
+                <span class="slide-info-tag">135 / 120</span>
+            </div>
+            <p class="slide-info-desc">
+                <span class="en">Ricoh 500, Canon Ex Auto, Nikon AF600 &amp; film notes.</span>
+                <span class="lang-zh">底片相機心得、菲林清單與改裝電池貼士。</span>
+            </p>
+        </a>
+    </div>
+</section>
+
+<!-- ─── 區塊 3：個人介紹（柔軟棉花紙質感） ─── -->
+<section class="about-editorial">
+    <div class="about-photo-col">
+        <img src="Image/Profile.jpeg" alt="Chan Tsz Ying" class="main-photo">
+        <img src="Image/stickers/毛墊蜂.png" alt="" class="about-overlap-sticker">
+    </div>
+    <div class="about-text-col">
+        <h2 class="about-title">About Me</h2>
+        <p class="en">
+            Hello, I'm Chan Tsz Ying (@urban.wilder). Welcome to my personal corner of the internet where I share my academic research in environmental management, film photography, and encounters with urban wildlife.
         </p>
-
-        <!-- 交流項目 1 -->
-        <div class="cv-item" style="margin-bottom: 20px;">
-            <div class="cv-title" style="font-size: 16px;">
-                <span class="en">🌿 Eco & Wildlife Chats</span>
-                <span class="lang-zh">🌿 生態與環境議題交流</span>
-            </div>
-            <p style="margin: 5px 0 0 0; font-size: 14px; color: var(--text-light);">
-                <span class="en">Exchange thoughts on urban wildlife, bee/wasp observations, and conservation, or share stories of encounters in the field.</span>
-                <span class="lang-zh">交流關於城市野生動物、蜜蜂/黃蜂觀察、生態保育的所見所聞。</span>
-            </p>
-        </div>
-
-        <!-- 交流項目 2 -->
-        <div class="cv-item" style="margin-bottom: 20px;">
-            <div class="cv-title" style="font-size: 16px;">
-                <span class="en">🎞️ Film Photography Walks</span>
-                <span class="lang-zh">🎞️ 底片攝影與散步交流</span>
-            </div>
-            <p style="margin: 5px 0 0 0; font-size: 14px; color: var(--text-light);">
-                <span class="en">Share film camera tips and lab experiences, or go on a photowalk around the city together to capture everyday moments.</span>
-                <span class="lang-zh">互相交換底片相機的使用心得、沖掃經驗（像是討論哪家沖掃店比較特別），或者一起去城市散步、捕捉日常風景。</span>
-            </p>
-        </div>
-
-        <!-- 交流項目 3 -->
-        <div class="cv-item" style="margin-bottom: 5px;">
-            <div class="cv-title" style="font-size: 16px;">
-                <span class="en">✨ Creative Projects</span>
-                <span class="lang-zh">✨ 小企劃</span>
-            </div>
-            <p style="margin: 5px 0 0 0; font-size: 14px; color: var(--text-light);">
-                <span class="en">From Cyanotype creations and handmade crafts to any fun or even slightly wild ideas, let's brainstorm together!</span>
-                <span class="lang-zh">像是藍曬（Cyanotype）創作、手作小物，或是任何好玩、甚至有其他idea，都歡迎一起創作！</span>
-            </p>
-        </div>
-    </div>
-
-    <!-- 🚨 在此隱藏整個 Academic Path 卡片 🚨 -->
-    <div class="card" style="display: none;">
-        <h3>
-            <span class="en">My Academic Path</span>
-            <span class="lang-zh">我的學術旅程</span>
-        </h3>
-        <p>
-            <span class="en">I am an MPhil student at Lingnan University in Hong Kong. Currently, my research focuses on urban bee and wasp communities in Hong Kong, using a functional trait-based approach to assess how floral resources and microclimate affect community assembly across the urban gradient. To see a full list of my published papers and current research projects, please visit my academic portfolio.</span>
-            <span class="lang-zh">我目前是香港嶺南大學的哲學碩士生。我的研究主要關注香港城市的蜜蜂與黃蜂群落，利用基於功能性狀的方法，評估花卉資源與微氣候如何影響城市化梯度中的群落組成。如欲查看我發表的論文與當前研究項目的完整清單，請瀏覽我的學術頁面。</span>
+        <p class="lang-zh">
+            你好，我是陳芷瑩（Chan Tsz Ying）。歡迎來到我的個人網站，我會在這裡分享我的學術研究、底片攝影，以及與城市野生動物的相遇。我對自然與環境議題的熱情，源自於一次難忘的淡水與兩棲動物生態導覽，並啟發我先後於 HKBU 與 HKU 完成環境管理學位，展開我的 MPhil 研究旅程。
         </p>
-        
-        <button class="btn" onclick="showPage('academic')">
-            <span class="en">View Academic Profile</span><span class="lang-zh">查看學術背景</span>
-        </button>
-        <button class="btn" style="background-color: var(--primary);" onclick="showPage('cv')">
-            <span class="en">View Full CV</span><span class="lang-zh">查看完整履歷</span>
-        </button>
+        <div class="about-socials">
+            <a href="https://www.instagram.com/urban.wilder/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.lomography.hk/homes/urbanwilder" target="_blank" title="Lomography"><i class="fas fa-camera-retro"></i></a>
+        </div>
     </div>
-</div>
+</section>
+
+<!-- ─── 區塊 4：CV 履歷 ─── -->
+<section class="home-cv-wrapper">
+    {% include CV.html %}
+</section>
