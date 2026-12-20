@@ -22,6 +22,7 @@
     overflow: hidden !important;
     margin: 0 !important;
     padding: 0 !important;
+    cursor: pointer !important;
     transition: transform 0.22s ease, box-shadow 0.22s ease !important;
 }
 #blog-tab-project .feed-card:hover {
@@ -87,6 +88,12 @@
     transform: scale(1.25);
 }
 
+/* 隱藏列表內文預覽與底部列（統一由獨立文章頁呈現） */
+#blog-tab-project .feed-desc,
+#blog-tab-project .feed-footer {
+    display: none !important;
+}
+
 /* 標題與按鈕區塊（固定兩行標題高度 + 底部對齊按鈕，讓每張卡片大小完全一致） */
 #blog-tab-project .feed-content {
     width: 100% !important;
@@ -123,16 +130,13 @@
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
 }
-#blog-tab-project .feed-card.is-expanded .feed-header h3 {
-    -webkit-line-clamp: unset !important;
-}
 #blog-tab-project .feed-header h3 a,
 #blog-tab-project .feed-header h3 span {
     border: none !important;
     text-decoration: none !important;
 }
 
-/* ═══ 作品介紹切換按鈕 ═══ */
+/* ═══ 作品介紹前往獨立頁面按鈕 ═══ */
 .project-intro-btn {
     display: inline-flex;
     align-items: center;
@@ -143,6 +147,7 @@
     border: 1.3px solid #2e5947;
     background-color: #f4f7f4;
     color: #2e5947;
+    text-decoration: none !important;
     font-family: 'Space Mono', monospace, sans-serif;
     font-size: 0.75rem;
     font-weight: 700;
@@ -150,64 +155,11 @@
     flex-shrink: 0;
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
-.project-intro-btn:hover {
-    background-color: #e3ece5;
-    transform: translateY(-1px);
-}
-#blog-tab-project .feed-card.is-expanded .project-intro-btn {
+.project-intro-btn:hover,
+#blog-tab-project .feed-card:hover .project-intro-btn {
     background-color: #2e5947;
     color: #ffffff;
-}
-
-/* ═══ 預設隱藏內文與底部列，點擊「作品介紹」後展開 ═══ */
-#blog-tab-project .feed-desc {
-    display: none !important;
-    width: 100% !important;
-    margin-top: 12px !important;
-    padding-top: 12px !important;
-    border-top: 1px dashed rgba(23, 59, 60, 0.2) !important;
-    text-align: left !important;
-}
-#blog-tab-project .feed-card.is-expanded .feed-desc {
-    display: block !important;
-}
-
-#blog-tab-project .feed-desc-text {
-    max-height: none !important;
-    overflow: visible !important;
-    -webkit-line-clamp: unset !important;
-}
-#blog-tab-project .feed-desc-text p {
-    font-size: 0.84rem !important;
-    line-height: 1.65 !important;
-    color: #2c3e3e !important;
-}
-#blog-tab-project .read-more-btn {
-    display: none !important;
-}
-
-hr.post-divider {
-    border: none;
-    border-top: 1px solid rgba(46, 89, 71, 0.25);
-    margin: 12px 0;
-}
-
-#blog-tab-project .feed-footer {
-    display: none !important;
-    width: 100% !important;
-    justify-content: center !important;
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-    margin-top: 12px !important;
-    padding-top: 10px !important;
-    border-top: 1px solid rgba(23, 59, 60, 0.08) !important;
-    font-size: 0.78rem !important;
-}
-#blog-tab-project .feed-card.is-expanded .feed-footer {
-    display: flex !important;
-}
-#blog-tab-project .feed-footer .feed-avatar {
-    display: none !important;
+    transform: translateY(-1px);
 }
 
 /* 手機版：兩格一行 */
@@ -226,196 +178,16 @@ hr.post-divider {
         padding: 4px 12px;
         font-size: 0.7rem;
     }
-    #blog-tab-project .feed-desc-text p {
-        font-size: 0.8rem !important;
-    }
 }
 </style>
 
 <div id="blog-tab-project" class="sub-tab-content" style="display: block;">
 <!-- IG_PROJECT_POSTS_START -->
-
-<div class="feed-list">
-
-                    <div class="feed-card" data-location="Other" data-city="Other">
-                        <div class="feed-photo">
-                            <div class="feed-photo-carousel" style="width: 100%; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;">
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/815535865_17962172808197794_4030660687625526425_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=PFYKkti_JGEQ7kNvwFSfzHD&_nc_oc=AdoOigOdJXYYOJHETe5x1qkr8AL2iy3j1tzOV5FV6CZeP4hOPi9xtN3r1a3uNukGDN8&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXZNorbiKY8BDe7CXD5ZTcyldcUttnF-eCl3c1sEWGekA&oe=6B2DBB6F" alt="【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/799839540_17962172835197794_6513330115293443501_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=GHehn1zDnJ0Q7kNvwFPPElr&_nc_oc=AdpYlk7BzOiBlorBh0xYZnJXJDE0dQ0JBMntxqc5WxWn6x5zpPYOCOVbrUAU89vHMyo&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV7cccerTpWd9RE3XwFOfB5sf63j6tiDx18BNc0xZqkGw&oe=6B2DC838" alt="【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/819376351_17962172826197794_8814403085679328243_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=wEn7fvWy-8wQ7kNvwEOQ3rf&_nc_oc=Adq1JVoAF-Iq8jWv1qjIvXlOJVV3AZVBvmeGfPFOpF6DM4AAOp46-LqUgWeUpUj-zcQ&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWQoMabIg3l8rCfmMDv13-YWldvfDpaU5eltmBTYELdYQ&oe=6B2DE261" alt="【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/821974605_17962172820197794_5091004865431514083_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=qlK125O1wcAQ7kNvwFnhofW&_nc_oc=Adpc3ODoNZ0JfsRnYfYzMRJ7ZBZ1QjNolcStpLns2lEKShtE_aobKje9uwtPaT1ZSBs&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU1iACsoVN5t4LygX4D5GVblJWjMmK7MvINWx1bHZYOgQ&oe=6B2DC6FA" alt="【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                </div>
-                            <div class="carousel-dots"><span class="carousel-dot active"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span></div>
-                        </div>
-                        <div class="feed-content">
-                            <div class="feed-header">
-                                <h3><a href="posts/Ddn0Dd-j-vQ.html" style="color: inherit; text-decoration: none;"><span class="en">【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】</span><span class="lang-zh">【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】</span></a></h3>
-                            </div>
-                            <div class="feed-desc">
-                                
-                                <div class="feed-desc-text">
-                                    <p style="margin: 0; text-align: left; font-size: 14px;">【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】<br><br>入咗嶺南讀書之後,喺學校附近第一次出 field,我就已經被呢個小傢伙深深吸引住咗。<br><br>仲記得第一次見面,佢係一隻超級為食嘅蜂!<br>見佢肥嘟嘟咁,都要硬係塞入去啲花度食嘢,然後扭住 pat pat 出返嚟嗰個模樣,真係好好好可愛。🥹<br><br>當初仲以為之後出 field 嘅日子咁長,會遇上其他更可愛嘅蜂......結果發現,根本冇一隻可愛得過呢隻無墊蜂🫰🏾<br><br>正正因為佢咁可愛,我就將佢印咗喺件衫度,等每個人都可以見到佢😎<br>如果你有日咁啱又見到無墊蜂,記得影張相俾我睇🤤<br><br>#無墊蜂 <br>#amegilla <br>#urbanwilderfilm <br>#urbanwilderproject</p>
-                                </div>
-                                <button class="read-more-btn" onclick="toggleReadMore(this)">
-                                    <span class="en">Show more...</span><span class="lang-zh">顯示更多...</span>
-                                </button>
-                            </div>
-                            <div class="feed-footer" style="margin-top: 15px; gap: 15px;">
-                                <img src="Image/Profile.jpeg" alt="Avatar" class="feed-avatar">
-                                <a href="posts/Ddn0Dd-j-vQ.html" style="color: var(--primary); text-decoration: none; font-weight: bold;">
-                                    <span class="en">Read Full Post</span><span class="lang-zh">獨立文章頁</span>
-                                </a>
-                                <span style="color: #ccc;">|</span>
-                                <a href="https://www.instagram.com/p/Ddn0Dd-j-vQ/" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: bold;">
-                                    <span class="en">Instagram</span><span class="lang-zh">在 IG 查看</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-            
-                    <div class="feed-card" data-location="Other" data-city="Other">
-                        <div class="feed-photo">
-                            <div class="feed-photo-carousel" style="width: 100%; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;">
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/818535104_17962032183197794_7590168977488258340_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=jrZU-gDVZV0Q7kNvwGRHjTD&_nc_oc=Adp5xFfbxubOsreDVDiMEneTb2RuSzFdCTnqj57DSO2N60A6_iZ82fembzEySlz2u7c&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXwD2aPkYEFpwvtozBF_PAihXQ2KvRX-Xc9pw6QhpvfVQ&oe=6B2DD70E" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/796886884_17962032174197794_8763500656097663799_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=00JioSeCDZgQ7kNvwGE9f0Z&_nc_oc=AdrkEjZlO9Nj0S4ctakdM2psvj2ov8NuCRGjaiYd0FX0ApNv1RQk44P4qAT2y8Qxd5Y&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXWxLoMtyAJK5dh3c9L2hLLcizVUpFjPuP--11cCIHU_A&oe=6B2DD53D" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/818655015_17962032219197794_5422600936159651884_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=vaWiFH1ilSQQ7kNvwGZirnT&_nc_oc=AdrIZ36c7vpq8pcnQMX_E5xwMw1Y3SIqVMD1eDQY3iIOY5EhFwQ1TwLeyQg07N8G0sE&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWrFenXIdvwu1988jn-NIgsm96tsWHBj9waPybQdikFjA&oe=6B2DC67B" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-2.cdninstagram.com/v/t51.82787-15/820093571_17962032198197794_213096741782993229_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=k6bIBjpZqIEQ7kNvwEmFVNy&_nc_oc=AdoGaXmCSaBPzb8ds-MFFUt__8I06e6b-cxCLz7INsa4FUfcknyuokriz19buR3aIHI&_nc_zt=23&_nc_ht=scontent-sea5-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUF2vvmH28pScinJLzWyBrrmJk1FnWi9a8i46AolcxwqA&oe=6B2DB365" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/795704556_17962032282197794_1691668858634262119_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=-3qbGSpw-IEQ7kNvwHhF8Un&_nc_oc=AdrLcqmE6WKBd7lbXvJJIV_cxQNaEDsEG2uL9EALbge1dQpOIXnAh4m7NTT5qkXJpRI&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX1U2lJ-_H6ub_zTr-N1FPfshjvytMIqPdIXv0brr_x_A&oe=6B2DB66D" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/796940774_17962032261197794_5739099905020773840_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=-Yog_9jQtDQQ7kNvwFGAWH4&_nc_oc=Adram67oIgx4rB54WWK6_XzlcS6cSXafuBFbQ8ovMurvA0b9wtsIYJale-194z2CBcI&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU0wqrOvZeiSeOzNTXasMxe33_mJt8el-MrZwPT_2tyHA&oe=6B2DE261" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-2.cdninstagram.com/v/t51.82787-15/795662377_17962032285197794_8151505664818131700_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=tcUpgcRwIJAQ7kNvwHHDtkq&_nc_oc=AdrIbJjdp7JWR5CMYfsDSodumudr0agkzH-fq5GDt8xSR07EkbBUhY5YsT3M_9LwEc4&_nc_zt=23&_nc_ht=scontent-sea5-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVBiK1f-Izg4kDF38n-PJBOt0BJIELYKFNrIMF5_HUIwA&oe=6B2DD374" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/819236851_17962032252197794_1030951109262086601_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=aetDfHPlx4UQ7kNvwFuv7v1&_nc_oc=AdpBM0zWeW9Yrj9J8hThGy1ztk1rhVzgYIrkEaqsgTFUsbQ2tSI_KVbTSWN60KEl3Aw&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVoUvL5QaiWLOHD6HYONzli1njB5LLfqUvDjG00mpkylQ&oe=6B2DD117" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/797646795_17962032357197794_7911687751625299212_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=9gHS2Ob-PKQQ7kNvwG83qyq&_nc_oc=AdrGclIo0y0kYsk6qW1G-4nzAg7VUg4sFvN7lN1ZNiTNXdNqQhLA42mRV-M3c_rTx2s&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXmGMHlKm4qHOai3Fr6ikTd2LJROFGae9qHRlQj-nIlJQ&oe=6B2DCF07" alt="【無數次失敗與教訓,終於成功的藍曬~TvT】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                </div>
-                            <div class="carousel-dots"><span class="carousel-dot active"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span></div>
-                        </div>
-                        <div class="feed-content">
-                            <div class="feed-header">
-                                <h3><a href="posts/DdlOADSjzAA.html" style="color: inherit; text-decoration: none;"><span class="en">【無數次失敗與教訓,終於成功的藍曬~TvT】</span><span class="lang-zh">【無數次失敗與教訓,終於成功的藍曬~TvT】</span></a></h3>
-                            </div>
-                            <div class="feed-desc">
-                                
-                                <div class="feed-desc-text">
-                                    <p style="margin: 0; text-align: left; font-size: 14px;">【無數次失敗與教訓,終於成功的藍曬~TvT】<br>自從喺尼泊爾返嚟之後,一直好想試吓自己玩藍曬<br>見到尼泊爾大叔咁容易就曬到一幅作品<br>點知原來要曬到啱啱好 都有少少難度~<br><br>最想用藍曬整去韓國旅行着韓服嘅相~<br>因為係彩色負片會擋咗UV<br>要用好長嘅時間先完成到😭<br><br>呢幅韓國旅行藍曬側邊有啲圖騰<br>但係嗰日 sunlight 可能太勁<br>搞到啲圖騰有啲淺色<br>係韓國傳統建築上常見的如意頭紋<br>寓意著吉祥的雲彩與萬事亨通<br><br>#藍曬 #cyanotypeprint<br>#urbanwilderproject<br>#urbanwildercyanotype</p>
-                                </div>
-                                <button class="read-more-btn" onclick="toggleReadMore(this)">
-                                    <span class="en">Show more...</span><span class="lang-zh">顯示更多...</span>
-                                </button>
-                            </div>
-                            <div class="feed-footer" style="margin-top: 15px; gap: 15px;">
-                                <img src="Image/Profile.jpeg" alt="Avatar" class="feed-avatar">
-                                <a href="posts/DdlOADSjzAA.html" style="color: var(--primary); text-decoration: none; font-weight: bold;">
-                                    <span class="en">Read Full Post</span><span class="lang-zh">獨立文章頁</span>
-                                </a>
-                                <span style="color: #ccc;">|</span>
-                                <a href="https://www.instagram.com/p/DdlOADSjzAA/" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: bold;">
-                                    <span class="en">Instagram</span><span class="lang-zh">在 IG 查看</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-            
-                    <div class="feed-card" data-location="Other" data-city="Other">
-                        <div class="feed-photo">
-                            <div class="feed-photo-carousel" style="width: 100%; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;">
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/811405059_17961040824197794_7965667208922369293_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=VKd5MmsibkwQ7kNvwG51LOx&_nc_oc=Ado2gZdWc2pJ60zUubaFX0HynOotNHYuWRN76mBbmhFwFaZ2VazjRXjtjM14iQkyri4&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQW4AxtpyYBRpU3RSWDjYrEgK6wy_wthIwuKQ9hIq9CrRQ&oe=6B2DDC2E" alt="【黑白負片藍曬☀️】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/811056398_17961040842197794_8564203678095498136_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=C5UmTFjrvWcQ7kNvwHJykEd&_nc_oc=AdpziE8WZIiIy4YlN05dqvcSBupXapicbK1U2YUw6j2Wz6KIM9mxXs8VLACefyjjkXY&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXvFSF6LLJzGM3llmMzx6jb55YumLnJNfKraJMFiPcE-w&oe=6B2DB341" alt="【黑白負片藍曬☀️】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/811340507_17961040866197794_3010687774862767674_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=_op0U0yImhIQ7kNvwFF7MWB&_nc_oc=Adqp5B-TWKcIu0gbfORduaw92g89Emuc5FML1GVaw8pVA10sczArSyylLdDRAMrBCkk&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWxzaD8H_9LdQGUbXULKOmvJXP8_plFpSUubKPmrAMDLw&oe=6B2DB947" alt="【黑白負片藍曬☀️】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                
-                <div class="feed-photo-item" style="flex: 0 0 100%; scroll-snap-align: start; position: relative; min-height: 280px; background-color: #f9f9f9;">
-                <img src="https://scontent-sea5-1.cdninstagram.com/v/t51.82787-15/811864949_17961040884197794_1554336652856701340_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=zU0qtlrZee4Q7kNvwHWHWrl&_nc_oc=AdpqlECHBvPS5AKFjABwIJSoqgmwydN72A6-m5y-Mo8zqsYHL_jCyir9CHmRpKTrYVQ&_nc_zt=23&_nc_ht=scontent-sea5-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=xPAgoUlxpxhBROKmmxXUBw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXwih0t-FYmPsSW49_LD3u1DWsKCUrwSFVHAad5NooMyg&oe=6B2DE6D7" alt="【黑白負片藍曬☀️】" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
-                </div>
-                </div>
-                            <div class="carousel-dots"><span class="carousel-dot active"></span><span class="carousel-dot"></span><span class="carousel-dot"></span><span class="carousel-dot"></span></div>
-                        </div>
-                        <div class="feed-content">
-                            <div class="feed-header">
-                                <h3><a href="posts/DdTa5iRD5vz.html" style="color: inherit; text-decoration: none;"><span class="en">【黑白負片藍曬☀️】</span><span class="lang-zh">【黑白負片藍曬☀️】</span></a></h3>
-                            </div>
-                            <div class="feed-desc">
-                                
-                                <div class="feed-desc-text">
-                                    <p style="margin: 0; text-align: left; font-size: 14px;">【黑白負片藍曬☀️】<br><br>第一次藍曬~<br>曬到overexposed左🤣<br>希望之後可以整得靚啲<br><br>一開始我用黑白負片試吓睇效果,點知......<br>放咗喺天台之後就唔見咗😭😭😭!<br><br>人生第一卷菲林就咁冇咗,就當係交學費啦<br><br>#藍曬 #cyanotypeprint<br>#urbanwilderproject<br>#urbanwildercyanotype</p>
-                                </div>
-                                <button class="read-more-btn" onclick="toggleReadMore(this)">
-                                    <span class="en">Show more...</span><span class="lang-zh">顯示更多...</span>
-                                </button>
-                            </div>
-                            <div class="feed-footer" style="margin-top: 15px; gap: 15px;">
-                                <img src="Image/Profile.jpeg" alt="Avatar" class="feed-avatar">
-                                <a href="posts/DdTa5iRD5vz.html" style="color: var(--primary); text-decoration: none; font-weight: bold;">
-                                    <span class="en">Read Full Post</span><span class="lang-zh">獨立文章頁</span>
-                                </a>
-                                <span style="color: #ccc;">|</span>
-                                <a href="https://www.instagram.com/p/DdTa5iRD5vz/" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: bold;">
-                                    <span class="en">Instagram</span><span class="lang-zh">在 IG 查看</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-            
-</div>
-
+<!-- 此區塊將由 sync_ig.py 自動填入小小企劃貼文列表 -->
 <!-- IG_PROJECT_POSTS_END -->
 </div>
 
 <script>
-function toggleProjectIntro(btn) {
-    const card = btn.closest('.feed-card');
-    if (!card) return;
-
-    const expanded = card.classList.toggle('is-expanded');
-    const enSpan = btn.querySelector('.en');
-    const zhSpan = btn.querySelector('.lang-zh');
-
-    if (enSpan) enSpan.textContent = expanded ? 'Close ▴' : 'About Work ▾';
-    if (zhSpan) zhSpan.textContent = expanded ? '收合介紹 ▴' : '作品介紹 ▾';
-}
-
 function initProjectCards() {
     // 1. 多圖輪播與圓點指示器同步
     document.querySelectorAll('#blog-tab-project .feed-photo').forEach(wrapper => {
@@ -437,25 +209,41 @@ function initProjectCards() {
         });
     });
 
-    // 2. 為每張作品卡片自動插入「作品介紹」按鈕
+    // 2. 為每張作品卡片自動插入連往獨立文章頁的「作品介紹 ▸」按鈕，並支援點擊卡片跳轉
     document.querySelectorAll('#blog-tab-project .feed-card').forEach(card => {
         const header = card.querySelector('.feed-header');
-        if (!header || card.querySelector('.project-intro-btn')) return;
+        const titleLink = card.querySelector('.feed-header h3 a');
+        if (!header || !titleLink) return;
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'project-intro-btn';
-        btn.innerHTML = '<span class="en">About Work ▾</span><span class="lang-zh">作品介紹 ▾</span>';
-        btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            toggleProjectIntro(btn);
-        });
+        const postHref = titleLink.getAttribute('href');
 
-        header.insertAdjacentElement('afterend', btn);
+        if (!card.querySelector('.project-intro-btn')) {
+            const btn = document.createElement('a');
+            btn.href = postHref;
+            btn.className = 'project-intro-btn';
+            btn.innerHTML = '<span class="en">About Work ▸</span><span class="lang-zh">作品介紹 ▸</span>';
+            header.insertAdjacentElement('afterend', btn);
+        }
+
+        if (!card.dataset.cardBound) {
+            card.dataset.cardBound = '1';
+            let startX = 0;
+            card.addEventListener('pointerdown', function (e) {
+                startX = e.clientX;
+            });
+
+            card.addEventListener('click', function (e) {
+                // 左右滑動看多張照片或點圓點時不跳轉
+                if (Math.abs(e.clientX - startX) > 8) return;
+                if (e.target.classList.contains('carousel-dot')) return;
+                if (e.target.closest('a')) return;
+
+                window.location.href = postHref;
+            });
+        }
     });
 }
 
-// 確保無論頁面是否已載入完成都能立即執行
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initProjectCards);
 } else {
