@@ -12,8 +12,11 @@
 </svg>
 
 <style>
-/* 隱藏各分頁原本的深綠色 header 與舊版導覽列 */
-header, nav {
+/* 隱藏舊版導覽列；除非是 Gallery 分頁（.keep-header），否則一併隱藏舊版深綠 header */
+nav {
+    display: none !important;
+}
+body:not(.keep-header) header {
     display: none !important;
 }
 
@@ -35,7 +38,6 @@ header, nav {
 .minimal-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
     text-decoration: none;
     color: #1c1c1c;
     font-family: 'Rock Salt', cursive;
@@ -46,14 +48,6 @@ header, nav {
 }
 .minimal-brand-text {
     filter: url(#crayon-texture-sm);
-}
-.minimal-brand-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #2e5947;
-    display: inline-block;
-    flex-shrink: 0;
 }
 
 .minimal-nav-links {
@@ -80,21 +74,28 @@ header, nav {
     align-items: center;
     gap: 12px;
 }
-.minimal-nav-right #lang-toggle-btn {
-    background: #1c1c1c;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    padding: 7px 16px;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s ease;
+
+/* 與首頁完全一致的米白＋苔蘚綠膠囊語言按鈕，並修復點擊後變全白的 focus 問題 */
+.minimal-nav-right #lang-toggle-btn,
+.minimal-nav-right #lang-toggle-btn:hover,
+.minimal-nav-right #lang-toggle-btn:focus,
+.minimal-nav-right #lang-toggle-btn:active {
+    background: rgba(247, 249, 242, 0.95) !important;
+    color: #2c3827 !important;
+    border: 1.5px solid #2c3827 !important;
+    border-radius: 20px !important;
+    padding: 5px 14px !important;
+    font-family: 'Space Mono', monospace !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    box-shadow: 2px 3px 0 rgba(44, 56, 39, 0.2) !important;
+    outline: none !important;
+    transition: transform 0.2s ease, background-color 0.2s ease !important;
 }
 .minimal-nav-right #lang-toggle-btn:hover {
-    background: #3a3a3a;
-    transform: translateY(-1px);
+    background: #ffffff !important;
+    transform: translateY(-2px) !important;
 }
 
 @media (max-width: 768px) {
@@ -115,12 +116,15 @@ header, nav {
         border-top: 1px solid #f0eee8;
     }
     .minimal-nav-links a { font-size: 0.85rem; }
+    .minimal-nav-right #lang-toggle-btn {
+        padding: 4px 11px !important;
+        font-size: 0.72rem !important;
+    }
 }
 </style>
 
 <div class="minimal-topbar" id="site-minimal-topbar">
     <a href="index.html" class="minimal-brand">
-        <span class="minimal-brand-dot"></span>
         <span class="minimal-brand-text">URBAN WILDER</span>
     </a>
 
@@ -139,20 +143,28 @@ header, nav {
 
 <script>
 (function () {
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+
+    // Gallery 分頁保留原本的頂部綠色 header
+    if (currentPage === 'gallery.html') {
+        document.body.classList.add('keep-header');
+    }
+
     const topbar = document.getElementById('site-minimal-topbar');
     const navRight = document.getElementById('minimal-nav-right');
     const langBtn = document.getElementById('lang-toggle-btn');
 
-    // 1. 搬移中英文切換按鈕與頂部導覽列
     if (navRight && langBtn) {
         navRight.appendChild(langBtn);
+        // 點擊切換語言後自動取消 focus，防止瀏覽器停留在白色按鈕狀態
+        langBtn.addEventListener('click', function () {
+            setTimeout(function () { langBtn.blur(); }, 50);
+        });
     }
     if (topbar && document.body) {
         document.body.insertBefore(topbar, document.body.firstChild);
     }
 
-    // 2. 自動偵測目前頁面，幫對應的分頁連結加上 active 粗體樣式
-    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.minimal-nav-links a').forEach(link => {
         if (link.getAttribute('href') === currentPage) {
             link.classList.add('active');
