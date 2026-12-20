@@ -20,7 +20,8 @@ FEED_CONFIGS = [
         "start_tag": "<!-- IG_TRAVEL_POSTS_START -->",
         "end_tag": "<!-- IG_TRAVEL_POSTS_END -->",
         "back_url": "../travel.html",
-        "back_label": "返回旅遊日誌"
+        "back_label": "返回旅遊日誌",
+        "cover_path": "Image/cover_travel.jpg"
     },
     {
         "file_path": "_includes/Project.html",
@@ -28,7 +29,8 @@ FEED_CONFIGS = [
         "start_tag": "<!-- IG_PROJECT_POSTS_START -->",
         "end_tag": "<!-- IG_PROJECT_POSTS_END -->",
         "back_url": "../project.html",
-        "back_label": "返回小小企劃"
+        "back_label": "返回小小企劃",
+        "cover_path": "Image/cover_project.jpg"
     }
 ]
 
@@ -37,6 +39,7 @@ GALLERY_CONFIG = {
     "file_path": "_includes/MyGallery.html",
     "start_tag": "<!-- IG_GALLERY_POSTS_START -->",
     "end_tag": "<!-- IG_GALLERY_POSTS_END -->",
+    "cover_path": "Image/cover_gallery.jpg",
     "categories": [
         {"title": "Film Photo", "hashtags": ["#urbanwilderfilm"]},
         {"title": "Cat & Dog", "hashtags": ["#urbanwilderdog", "#urbanwildercat"]},
@@ -80,6 +83,41 @@ def build_meta_description(caption):
     text = re.sub(r'\s+', ' ', text).strip()
     text = re.sub(r'^[.\s]+', '', text)
     return text[:150] + ("..." if len(text) > 150 else "")
+
+def get_first_image_url(post):
+    """取得貼文第一張有效圖片網址（自動略過 mp4 影片）"""
+    if post.get('media_type') == 'CAROUSEL_ALBUM':
+        for child in post.get('children', {}).get('data', []):
+            child_url = child.get('media_url', '')
+            if child_url and '.mp4' not in child_url:
+                return child_url
+    media_url = post.get('media_url', '')
+    if media_url and '.mp4' not in media_url:
+        return media_url
+    return ''
+
+def save_top_liked_cover(posts, output_path):
+    """從該分類貼文中找出最多 Likes 且有圖片的貼文，下載存成首頁幻燈片封面"""
+    valid_posts = [(p, get_first_image_url(p)) for p in posts]
+    valid_posts = [(p, url) for p, url in valid_posts if url]
+    if not valid_posts:
+        print(f"⚠️ {output_path}：找不到可用圖片，略過更新封面。")
+        return
+
+    top_post, top_img_url = max(valid_posts, key=lambda item: item[0].get('like_count') or 0)
+    likes = top_post.get('like_count') or 0
+
+    try:
+        resp = requests.get(top_img_url, timeout=15)
+        if resp.status_code == 200:
+            os.makedirs(os.path.dirname(output_path), exist_ok=True)
+            with open(output_path, 'wb') as f:
+                f.write(resp.content)
+            print(f"🏆 已更新封面 {output_path}（最高讚數：{likes} likes）")
+        else:
+            print(f"⚠️ 下載封面失敗 {output_path}（HTTP {resp.status_code}）")
+    except Exception as e:
+        print(f"⚠️ 下載封面發生錯誤 {output_path}：{e}")
 
 def generate_post_page(shortcode, title, description, location_name, image_urls, formatted_caption, permalink, timestamp, back_url, back_label):
     """為單篇貼文生成獨立的 SEO HTML 頁面"""
@@ -321,9 +359,10 @@ def update_sitemap(post_entries):
     print(f"✅ 已更新 {SITEMAP_FILE}（共收錄 {len(post_entries)} 篇獨立文章）")
 
 def fetch_ig_posts():
-    print("開始抓取 Instagram 所有歷史貼文（含多張照片與自動翻頁）...")
+    print("開始抓取 Instagram 所有歷史貼文（含讚數、多張照片與自動翻頁）...")
     all_posts = []
-    url = f"https://graph.facebook.com/v18.0/{IG_USER_ID}/media?fields=id,caption,media_url,permalink,timestamp,media_type,children{{media_url}}&access_token={ACCESS_TOKEN}&limit=100"
+    # 已加入 like_count 欄位
+    url = f"https://graph.facebook.com/v18.0/{IG_USER_ID}/media?fields=id,caption,media_url,permalink,timestamp,media_type,like_count,children{{media_url}}&access_token={ACCESS_TOKEN}&limit=100"
     
     while url:
         response = requests.get(url)
@@ -347,7 +386,7 @@ def update_html():
     sitemap_entries = []
     generated_shortcodes = set()
 
-    # ====== 1. 處理 Travel & Project Feed + 生成獨立文章頁 ======
+    # ====== 1. 處理 Travel & Project Feed + 生成獨立文章頁 + 更新最高讚數封面 ======
     for config in FEED_CONFIGS:
         file_path = config["file_path"]
         hashtag = config["hashtag"]
@@ -355,6 +394,7 @@ def update_html():
         end_tag = config["end_tag"]
         back_url = config["back_url"]
         back_label = config["back_label"]
+        cover_path = config.get("cover_path")
         
         if not os.path.exists(file_path):
             print(f"❌ 錯誤：找不到檔案 {file_path}")
@@ -364,6 +404,7 @@ def update_html():
             file_data = f.read()
 
         cards_html = []
+        matched_posts = []
         unique_locations = set()
         post_count = 0
 
@@ -372,6 +413,7 @@ def update_html():
             if hashtag not in raw_caption:
                 continue
 
+            matched_posts.append(post)
             caption = normalize_text(raw_caption)
             permalink = post.get('permalink', '')
             timestamp = post.get('timestamp', '')
@@ -457,6 +499,10 @@ def update_html():
             cards_html.append(post_html)
             post_count += 1
 
+        # 儲存該分類最多 Likes 的照片作為首頁封面
+        if cover_path:
+            save_top_liked_cover(matched_posts, cover_path)
+
         dropdown_html = ""
         if hashtag == "#urbanwildertravel" and unique_locations:
             options = '<option value="all">All Locations / 全部地區</option>\n'
@@ -481,8 +527,9 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-    # ====== 2. 處理 Gallery 區塊（優化圖片 alt 描述） ======
+    # ====== 2. 處理 Gallery 區塊 + 更新最高讚數封面 ======
     gal_file = GALLERY_CONFIG["file_path"]
+    all_gallery_posts = []
     if os.path.exists(gal_file):
         with open(gal_file, 'r', encoding='utf-8') as f:
             gal_data = f.read()
@@ -495,24 +542,17 @@ def update_html():
             if not cat_posts:
                 continue
 
+            all_gallery_posts.extend(cat_posts)
             gallery_html += f'                    <div class="gallery-category">\n'
             gallery_html += f'                        <h3>{cat_title}</h3>\n'
             gallery_html += f'                        <div class="gallery-carousel">\n'
 
             for post in cat_posts:
                 permalink = post.get('permalink', '')
-                img_url = ''
-                if post.get('media_type') == 'CAROUSEL_ALBUM':
-                    children = post.get('children', {}).get('data', [])
-                    if children:
-                        img_url = children[0].get('media_url', '')
-                else:
-                    img_url = post.get('media_url', '')
-
-                if not img_url or '.mp4' in img_url:
+                img_url = get_first_image_url(post)
+                if not img_url:
                     continue
 
-                # 組合更具描述性的圖片 alt 屬性
                 norm_cap = normalize_text(post.get('caption') or '')
                 loc = extract_location(norm_cap)
                 short_title = extract_clean_title(norm_cap, loc)[:35]
@@ -525,6 +565,10 @@ def update_html():
             gallery_html += '                        </div>\n'
             gallery_html += '                    </div>\n'
 
+        # 儲存所有 Gallery 分類中最多 Likes 的照片作為首頁封面
+        if GALLERY_CONFIG.get("cover_path"):
+            save_top_liked_cover(all_gallery_posts, GALLERY_CONFIG["cover_path"])
+
         pattern_gal = rf'({re.escape(GALLERY_CONFIG["start_tag"])})(.*?)({re.escape(GALLERY_CONFIG["end_tag"])})'
         if re.search(pattern_gal, gal_data, flags=re.DOTALL):
             gal_data = re.sub(pattern_gal, rf'\1\n{gallery_html}\n\3', gal_data, flags=re.DOTALL)
@@ -536,7 +580,7 @@ def update_html():
 
     # ====== 3. 更新 sitemap.xml ======
     update_sitemap(sitemap_entries)
-    print("🎉 全部 HTML 分頁、獨立文章頁與 Sitemap 更新完畢！")
+    print("🎉 全部 HTML 分頁、獨立文章頁、首頁封面與 Sitemap 更新完畢！")
 
 if __name__ == "__main__":
     update_html()
