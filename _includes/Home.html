@@ -202,9 +202,9 @@ header, nav {
 
 .slide-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 28px;
-    max-width: 960px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1120px;
     margin: 0 auto;
     filter: drop-shadow(0 8px 16px rgba(25, 45, 75, 0.25));
 }
@@ -213,7 +213,7 @@ header, nav {
     display: block;
     text-decoration: none;
     background: #f5f4ef;
-    padding: 20px 20px 22px;
+    padding: 16px 16px 18px;
     transition: transform 0.25s ease;
     text-align: left;
     color: #1f3b64;
@@ -224,7 +224,7 @@ header, nav {
         linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat,
         radial-gradient(4px at 4px 4px, #0000 94%, #000) -4px -4px / 12px 12px repeat;
 }
-.slide-mount:hover {
+    .slide-mount:hover {
     transform: translateY(-6px) rotate(-0.8deg);
 }
 
