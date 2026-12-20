@@ -1,9 +1,17 @@
-<!-- 載入手寫感與打字機字體 -->
+<!-- 載入手寫感、Chewy 與打字機字體 -->
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Chewy&family=Rock+Salt&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
-/* ═══ 1. 頂部 Hero：苔蘚綠水彩暈染 + 白色細點 + 蠟筆標題 ═══ */
+/* 只在首頁隱藏原本的深綠色 header，由下方水彩暈染 Hero 取代 */
+header {
+    display: none !important;
+}
+
+/* ═══ 1. 頂部滿版 Hero：苔蘚綠水彩暈染 + 白色細點 + 蠟筆標題 ═══ */
 .hero-zine {
     position: relative;
+    width: 100%;
+    box-sizing: border-box;
     background-color: #74885c;
     background-image:
         radial-gradient(circle at 12% 24%, rgba(255, 253, 238, 0.55) 1.2px, transparent 2.2px),
@@ -17,12 +25,12 @@
         radial-gradient(ellipse 80% 70% at 15% 15%, rgba(168, 184, 128, 0.55) 0%, transparent 65%),
         radial-gradient(ellipse 75% 80% at 85% 85%, rgba(84, 104, 62, 0.55) 0%, transparent 65%);
     color: #f4f6ee;
-    padding: 64px 24px 56px;
-    border-radius: 16px;
+    padding: 58px 24px 50px;
+    border-radius: 0;
+    margin: 0;
     text-align: center;
     overflow: hidden;
-    box-shadow: 0 12px 32px rgba(45, 58, 38, 0.16);
-    margin-bottom: 56px;
+    z-index: 10;
 }
 
 /* 全幅無接縫水彩雲霧層 */
@@ -50,8 +58,10 @@
     z-index: 0;
 }
 
-.hero-zine > * {
+.hero-zine-inner {
     position: relative;
+    max-width: 1080px;
+    margin: 0 auto;
     z-index: 1;
 }
 
@@ -126,17 +136,17 @@
     height: 9px;
     background: #5c3a47;
 }
-.tag-1 { top: 22%; left: 8%; }
-.tag-2 { top: 38%; left: 19%; }
-.tag-3 { top: 32%; right: 14%; }
-.tag-4 { bottom: 18%; right: 8%; }
+.tag-1 { top: 18%; left: 6%; }
+.tag-2 { top: 38%; left: 16%; }
+.tag-3 { top: 30%; right: 12%; }
+.tag-4 { bottom: 14%; right: 6%; }
 
 /* ═══ 2. 中間區塊：藍曬 × 鋸齒郵票邊緣 135 幻燈片 ═══ */
 .slide-section {
     background: linear-gradient(180deg, #7492b3 0%, #8ea8c3 60%, #d4dce4 100%);
     padding: 54px 28px 60px;
     border-radius: 16px;
-    margin-bottom: 60px;
+    margin: 24px 0 60px;
     text-align: center;
 }
 .slide-section-title {
@@ -253,7 +263,7 @@
     border-radius: 10px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.065' numOctaves='5' stitchTiles='stitch' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='0.85'%3E%3CfeDistantLight azimuth='45' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
-    opacity: 0.75; /* 👈 可微調棉花紙紋理深淺（0.18 更細滑 ~ 0.32 更立體） */
+    opacity: 0.24;
     pointer-events: none;
     z-index: 2;
 }
@@ -292,10 +302,9 @@
     font-family: 'Chewy', cursive;
     font-size: 2.5rem;
     letter-spacing: 0.04em;
-    color: #2e5947; /* 若想跟圖中一樣用暖橘色，可改成 #d96b27 */
+    color: #2e5947;
     margin: 0 0 14px;
     line-height: 1.1;
-    /* 微微凹版印刷（Letterpress）效果 */
     text-shadow: 0 1px 0 rgba(255,255,255,0.85), 0 -1px 1px rgba(0,0,0,0.12);
 }
 .about-text-col p {
@@ -306,10 +315,12 @@
 }
 .about-socials {
     display: flex;
-    gap: 14px;
-    margin-top: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
 }
-.about-socials a {
+.about-socials a.icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -321,18 +332,30 @@
     text-decoration: none;
     transition: background 0.2s, transform 0.2s;
 }
-.about-socials a:hover {
+.about-socials a.icon-btn:hover {
     background: #2e5947;
     color: #ffffff;
     transform: translateY(-2px);
 }
-
-/* ═══ 4. CV 區塊包裝 ═══ */
-.home-cv-wrapper {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 36px 40px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+/* 預留給未來公開 CV 的按鈕樣式 */
+.about-cv-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 20px;
+    background: #2e5947;
+    color: #f5f4f0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.2s;
+}
+.about-cv-btn:hover {
+    background: #1f3f32;
+    transform: translateY(-2px);
 }
 
 @media (max-width: 768px) {
@@ -341,7 +364,6 @@
     .about-photo-col .main-photo { border-radius: 10px 10px 0 0; max-height: 280px; }
     .about-overlap-sticker { top: -18px; right: 12px; height: 70px; }
     .about-text-col { padding: 28px 24px; }
-    .home-cv-wrapper { padding: 24px 20px; }
 }
 </style>
 
@@ -350,31 +372,32 @@
     <defs>
         <filter id="crayon-texture" x="-10%" y="-10%" width="120%" height="120%">
             <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
-<!-- 讓字體邊緣呈現微幅不規則的蠟筆筆觸（scale 越大越粗糙，建議 2.5 ~ 4.5） -->
             <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
         </filter>
     </defs>
 </svg>
 
-<!-- ─── 區塊 1：頂部綠色水彩暈染 Hero ─── -->
-<section class="hero-zine">
-    <div class="hero-zine-top">ACADEMICS · FILM PHOTOGRAPHY · URBAN WILDLIFE</div>
-    <div class="hero-zine-sub">RESEARCHER &amp; VISUAL STORYTELLER</div>
+<!-- ─── 區塊 1：頂部滿版綠色水彩暈染 Hero（自動移至導覽列上方取代舊 Header） ─── -->
+<section class="hero-zine" id="home-hero-zine">
+    <div class="hero-zine-inner">
+        <div class="hero-zine-top">ACADEMICS · FILM PHOTOGRAPHY · URBAN WILDLIFE</div>
+        <div class="hero-zine-sub">RESEARCHER &amp; VISUAL STORYTELLER</div>
 
-    <div class="zine-tag tag-1">Environmental Science</div>
-    <div class="zine-tag tag-2">135 &amp; 120 Film</div>
-    <div class="zine-tag tag-3">Cyanotype</div>
-    <div class="zine-tag tag-4">Urban Wildlife</div>
+        <div class="zine-tag tag-1">Environmental Science</div>
+        <div class="zine-tag tag-2">135 &amp; 120 Film</div>
+        <div class="zine-tag tag-3">Cyanotype</div>
+        <div class="zine-tag tag-4">Urban Wildlife</div>
 
-    <div class="hero-portrait-wrap">
-        <img src="Image/Profile.jpeg" alt="Chan Tsz Ying 陳芷瑩">
-    </div>
+        <div class="hero-portrait-wrap">
+            <img src="Image/Profile.jpeg" alt="Chan Tsz Ying 陳芷瑩">
+        </div>
 
-    <h1 class="hero-hand-title">* URBAN WILDER *</h1>
+        <h1 class="hero-hand-title">* URBAN WILDER *</h1>
 
-    <div class="hero-zine-footer">
-        <div>CHAN TSZ YING · 陳芷瑩</div>
-        <div>2026</div>
+        <div class="hero-zine-footer">
+            <div>CHAN TSZ YING · 陳芷瑩</div>
+            <div>2026</div>
+        </div>
     </div>
 </section>
 
@@ -459,7 +482,7 @@
         <img src="Image/stickers/毛墊蜂.png" alt="" class="about-overlap-sticker">
     </div>
     <div class="about-text-col">
-        <h2 class="about-title">About Me</h2>
+        <h2 class="about-title">About ME</h2>
         <p class="en">
             Hello, I'm Chan Tsz Ying (@urban.wilder). Welcome to my personal corner of the internet where I share my academic research in environmental management, film photography, and encounters with urban wildlife.
         </p>
@@ -467,13 +490,27 @@
             你好，我是陳芷瑩（Chan Tsz Ying）。歡迎來到我的個人網站，我會在這裡分享我的學術研究、底片攝影，以及與城市野生動物的相遇。我對自然與環境議題的熱情，源自於一次難忘的淡水與兩棲動物生態導覽，並啟發我先後於 HKBU 與 HKU 完成環境管理學位，展開我的 MPhil 研究旅程。
         </p>
         <div class="about-socials">
-            <a href="https://www.instagram.com/urban.wilder/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
-            <a href="https://www.lomography.hk/homes/urbanwilder" target="_blank" title="Lomography"><i class="fas fa-camera-retro"></i></a>
+            <a href="https://www.instagram.com/urban.wilder/" target="_blank" title="Instagram" class="icon-btn"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.lomography.hk/homes/urbanwilder" target="_blank" title="Lomography" class="icon-btn"><i class="fas fa-camera-retro"></i></a>
+
+            <!-- 🚨 未來準備好公開 CV 時，把這段註解符號拿掉即可在卡片上顯示 CV 按鈕 🚨
+            <a href="cv.html" class="about-cv-btn">
+                <i class="fas fa-graduation-cap"></i>
+                <span class="en">Academic CV</span>
+                <span class="lang-zh">學術履歷 CV</span>
+            </a>
+            -->
         </div>
     </div>
 </section>
 
-<!-- ─── 區塊 4：CV 履歷 ─── -->
-<section class="home-cv-wrapper">
-    {% include CV.html %}
-</section>
+<script>
+// 自動將新版水彩綠色 Hero 移至導覽列上方，直接取代原本的深綠色 header
+(function () {
+    const hero = document.getElementById('home-hero-zine');
+    const nav = document.querySelector('nav');
+    if (hero && nav && nav.parentNode) {
+        nav.parentNode.insertBefore(hero, nav);
+    }
+})();
+</script>
