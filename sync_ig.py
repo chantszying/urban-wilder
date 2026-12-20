@@ -808,14 +808,16 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-    # ====== 2. 處理 Gallery 區塊（排除貓狗重複照 + 附上滑動進度桿） ======
+   # ====== 2. 處理 Gallery 區塊（All 精選手帳拼貼 + 排除貓狗重複照 + 滑動進度桿） ======
     gal_file = GALLERY_CONFIG["file_path"]
     all_gallery_posts = []
     if os.path.exists(gal_file):
         with open(gal_file, 'r', encoding='utf-8') as f:
             gal_data = f.read()
 
-        gallery_html = ""
+        gallery_sections_html = ""
+        top_by_category = {}  # 存放每個類別讚數最高的前 3 張精選
+
         for cat in GALLERY_CONFIG["categories"]:
             cat_title = cat["title"]
             cat_hashtags = [t.lower() for t in cat["hashtags"]]
@@ -831,9 +833,22 @@ def update_html():
                 continue
 
             all_gallery_posts.extend(cat_posts)
-            gallery_html += f'                    <div class="gallery-category" data-category="{html.escape(cat_title)}">\n'
-            gallery_html += f'                        <h3>{cat_title}</h3>\n'
-            gallery_html += f'                        <div class="gallery-carousel">\n'
+
+            # 依 like_count 由高到低排序，挑出該類別最多讚數的前 3 張照片放進 All 拼貼
+            sorted_cat_posts = sorted(cat_posts, key=lambda x: x.get('like_count') or 0, reverse=True)
+            picked = []
+            for p in sorted_cat_posts:
+                img_u = get_first_image_url(p)
+                if img_u and all(item["img_url"] != img_u for item in picked):
+                    picked.append({"category": cat_title, "img_url": img_u})
+                if len(picked) >= 3:
+                    break
+            top_by_category[cat_title] = picked
+
+            # 生成該分類的完整橫向輪播區塊（預設隱藏，點擊頁籤或拼貼後顯示）
+            gallery_sections_html += f'                    <div class="gallery-category" data-category="{html.escape(cat_title)}" style="display: none;">\n'
+            gallery_sections_html += f'                        <h3>{cat_title}</h3>\n'
+            gallery_sections_html += f'                        <div class="gallery-carousel">\n'
 
             for post in cat_posts:
                 permalink = post.get('permalink', '')
@@ -846,13 +861,47 @@ def update_html():
                 short_title = extract_clean_title(norm_cap, loc)[:35]
                 alt_text = f"{cat_title} - {short_title}" if short_title else cat_title
 
-                gallery_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item">
+                gallery_sections_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item">
                                 <img src="{img_url}" alt="{html.escape(alt_text)}" loading="lazy">
                             </a>\n'''
 
-            gallery_html += '                        </div>\n'
-            gallery_html += '                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>\n'
-            gallery_html += '                    </div>\n'
+            gallery_sections_html += '                        </div>\n'
+            gallery_sections_html += '                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>\n'
+            gallery_sections_html += '                    </div>\n'
+
+        # 交錯混合各類別精選照片（Round-robin），讓不同主題自然散落在拼貼畫布上
+        interleaved_collage = []
+        cat_keys = list(top_by_category.keys())
+        for idx in range(3):
+            for k in cat_keys:
+                if idx < len(top_by_category[k]):
+                    interleaved_collage.append(top_by_category[k][idx])
+
+        collage_cards_html = ""
+        for item in interleaved_collage:
+            c_title = item["category"]
+            c_img = item["img_url"]
+            collage_cards_html += f'''                        <div class="collage-item" data-target-category="{html.escape(c_title)}" onclick="filterGalleryCategory(this.dataset.targetCategory)">
+                            <div class="collage-photo-frame">
+                                <img src="{c_img}" alt="{html.escape(c_title)}" loading="lazy">
+                            </div>
+                            <div class="collage-handwritten-tag">
+                                <svg class="handwritten-arrow" viewBox="0 0 28 24">
+                                    <path d="M4 19 C 10 18, 17 13, 21 5 M 15 6 L 21 5 L 23 11" />
+                                </svg>
+                                <span>{html.escape(c_title)}</span>
+                            </div>
+                        </div>\n'''
+
+        collage_html = f'''                    <div class="gallery-collage-stage" id="gallery-collage-stage">
+                        <p class="collage-header-note">
+                            <span>Click any snapshot to explore its collection ✦</span>
+                        </p>
+                        <div class="gallery-collage-grid">
+{collage_cards_html}                        </div>
+                    </div>\n'''
+
+        gallery_html = collage_html + gallery_sections_html
 
         if GALLERY_CONFIG.get("cover_path"):
             save_top_liked_cover(all_gallery_posts, GALLERY_CONFIG["cover_path"])
@@ -865,7 +914,7 @@ def update_html():
             print(f"✅ 已更新 {gal_file}")
         else:
             print(f"❌ 錯誤：在 {gal_file} 中找不到 Gallery Start Tag")
-
+            
     # ====== 3. 更新 sitemap.xml ======
     update_sitemap(sitemap_entries)
     print("🎉 全部 HTML 分頁、獨立文章頁、首頁封面與 Sitemap 更新完畢！")
