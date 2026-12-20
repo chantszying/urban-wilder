@@ -802,7 +802,7 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-    # ====== 2. 處理 Gallery 區塊（同類疊成相片堆 + 無箭頭線條指示 + 排除貓狗重複照） ======
+    # ====== 2. 處理 Gallery 區塊（並排散落相片組 + 四散手寫線條指示 + 排除貓狗重複照） ======
     gal_file = GALLERY_CONFIG["file_path"]
     all_gallery_posts = []
     if os.path.exists(gal_file):
@@ -810,9 +810,9 @@ def update_html():
             gal_data = f.read()
 
         gallery_sections_html = ""
-        stacks_html = ""
+        clusters_html = ""
 
-        for cat in GALLERY_CONFIG["categories"]:
+        for cat_idx, cat in enumerate(GALLERY_CONFIG["categories"], start=1):
             cat_title = cat["title"]
             cat_hashtags = [t.lower() for t in cat["hashtags"]]
             exclude_hashtags = [t.lower() for t in cat.get("exclude_hashtags", [])]
@@ -828,6 +828,7 @@ def update_html():
 
             all_gallery_posts.extend(cat_posts)
 
+            # 挑出該類別最多讚數的前 3 張照片（並排錯落貼出，每張都完整看得到）
             sorted_cat_posts = sorted(cat_posts, key=lambda x: x.get('like_count') or 0, reverse=True)
             top_imgs = []
             for p in sorted_cat_posts:
@@ -838,21 +839,20 @@ def update_html():
                     break
 
             if top_imgs:
-                layers_html = ""
-                for rev_idx in range(len(top_imgs) - 1, -1, -1):
-                    layer_num = rev_idx + 1
-                    layers_html += f'''                                <div class="stack-photo layer-{layer_num}">
-                                    <img src="{top_imgs[rev_idx]}" alt="{html.escape(cat_title)}" loading="lazy">
+                photos_row_html = ""
+                for p_idx, img_u in enumerate(top_imgs, start=1):
+                    photos_row_html += f'''                                <div class="scrap-photo p-{p_idx}">
+                                    <img src="{img_u}" alt="{html.escape(cat_title)} {p_idx}" loading="lazy">
                                 </div>\n'''
 
-                stacks_html += f'''                        <div class="category-stack-card" data-target-category="{html.escape(cat_title)}" onclick="filterGalleryCategory(this.dataset.targetCategory)">
-                            <div class="photo-stack-pile">
-{layers_html}                            </div>
-                            <div class="stack-handwritten-tag">
-                                <svg class="handwritten-pointer-line" viewBox="0 0 80 34">
-                                    <path d="M40 2 C 39 14, 32 23, 18 28 L 66 28" />
+                clusters_html += f'''                        <div class="collage-cluster pos-{cat_idx}" data-target-category="{html.escape(cat_title)}" onclick="filterGalleryCategory(this.dataset.targetCategory)">
+                            <div class="cluster-photos-row">
+{photos_row_html}                            </div>
+                            <div class="cluster-tag">
+                                <span class="cluster-tag-label">{html.escape(cat_title)}</span>
+                                <svg class="handwritten-line" viewBox="0 0 60 30">
+                                    <path d="M2 8 C 22 6, 38 14, 56 26" />
                                 </svg>
-                                <span class="stack-label-text">{html.escape(cat_title)}</span>
                             </div>
                         </div>\n'''
 
@@ -881,10 +881,10 @@ def update_html():
 
         collage_html = f'''                    <div class="gallery-collage-stage" id="gallery-collage-stage">
                         <p class="collage-header-note">
-                            <span>Click any photo stack to explore its collection ✦</span>
+                            <span>Click any collection to explore more ✦</span>
                         </p>
-                        <div class="gallery-stacks-grid">
-{stacks_html}                        </div>
+                        <div class="gallery-collage-canvas">
+{clusters_html}                        </div>
                     </div>\n'''
 
         gallery_html = collage_html + gallery_sections_html
