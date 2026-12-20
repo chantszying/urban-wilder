@@ -68,14 +68,12 @@ def format_caption_html(caption):
         return ""
 
     lines = caption.splitlines()
-    # 移除開頭僅包含句點、空白或中間點的佔位行
     while lines and re.fullmatch(r'[\s.·•。]*', lines[0]):
         lines.pop(0)
 
     output_parts = []
     for line in lines:
         stripped = line.strip()
-        # 偵測裝飾分隔線：包含連續線條/波浪/星點符號，且不含中英文字母或數字
         has_repeated_ornament = bool(
             re.search(r'(?:[─—–\-_═〰~]\s*){3,}', stripped)
             or re.search(r'(?:\.:|\*・|・°|⋆⋅){2,}', stripped)
@@ -83,15 +81,13 @@ def format_caption_html(caption):
         has_normal_text = bool(re.search(r'[A-Za-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]', stripped))
 
         if stripped and has_repeated_ornament and not has_normal_text:
-            # 避免連續重複輸出多條 <hr>
             if not output_parts or output_parts[-1] != '<hr class="post-divider">':
                 output_parts.append('<hr class="post-divider">')
         else:
             output_parts.append(html.escape(line))
 
-    # 組合 HTML，確保 <hr> 前後不會多出空行 <br>
     html_chunks = []
-    for idx, part in enumerate(output_parts):
+    for part in output_parts:
         if part == '<hr class="post-divider">':
             while html_chunks and html_chunks[-1] == '<br>':
                 html_chunks.pop()
@@ -338,7 +334,6 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
             color: var(--accent);
             font-weight: bold;
         }}
-        /* 左右滑動照片輪播 */
         .post-carousel-wrapper {{
             position: relative;
             margin-bottom: 28px;
@@ -682,7 +677,6 @@ def update_html():
                 """
             photos_html_block += '</div>'
 
-            # 多張照片時在下方加上圓點指示器（Dots）
             if len(image_urls) > 1:
                 dots_html = '<div class="carousel-dots">' + "".join(
                     f'<span class="carousel-dot{" active" if i == 0 else ""}"></span>'
@@ -808,7 +802,7 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-   # ====== 2. 處理 Gallery 區塊（All 精選手帳拼貼 + 排除貓狗重複照 + 滑動進度桿） ======
+    # ====== 2. 處理 Gallery 區塊（同類疊成相片堆 + 無箭頭線條指示 + 排除貓狗重複照） ======
     gal_file = GALLERY_CONFIG["file_path"]
     all_gallery_posts = []
     if os.path.exists(gal_file):
@@ -816,7 +810,7 @@ def update_html():
             gal_data = f.read()
 
         gallery_sections_html = ""
-        top_by_category = {}  # 存放每個類別讚數最高的前 3 張精選
+        stacks_html = ""
 
         for cat in GALLERY_CONFIG["categories"]:
             cat_title = cat["title"]
@@ -834,18 +828,34 @@ def update_html():
 
             all_gallery_posts.extend(cat_posts)
 
-            # 依 like_count 由高到低排序，挑出該類別最多讚數的前 3 張照片放進 All 拼貼
             sorted_cat_posts = sorted(cat_posts, key=lambda x: x.get('like_count') or 0, reverse=True)
-            picked = []
+            top_imgs = []
             for p in sorted_cat_posts:
                 img_u = get_first_image_url(p)
-                if img_u and all(item["img_url"] != img_u for item in picked):
-                    picked.append({"category": cat_title, "img_url": img_u})
-                if len(picked) >= 3:
+                if img_u and img_u not in top_imgs:
+                    top_imgs.append(img_u)
+                if len(top_imgs) >= 3:
                     break
-            top_by_category[cat_title] = picked
 
-            # 生成該分類的完整橫向輪播區塊（預設隱藏，點擊頁籤或拼貼後顯示）
+            if top_imgs:
+                layers_html = ""
+                for rev_idx in range(len(top_imgs) - 1, -1, -1):
+                    layer_num = rev_idx + 1
+                    layers_html += f'''                                <div class="stack-photo layer-{layer_num}">
+                                    <img src="{top_imgs[rev_idx]}" alt="{html.escape(cat_title)}" loading="lazy">
+                                </div>\n'''
+
+                stacks_html += f'''                        <div class="category-stack-card" data-target-category="{html.escape(cat_title)}" onclick="filterGalleryCategory(this.dataset.targetCategory)">
+                            <div class="photo-stack-pile">
+{layers_html}                            </div>
+                            <div class="stack-handwritten-tag">
+                                <svg class="handwritten-pointer-line" viewBox="0 0 80 34">
+                                    <path d="M40 2 C 39 14, 32 23, 18 28 L 66 28" />
+                                </svg>
+                                <span class="stack-label-text">{html.escape(cat_title)}</span>
+                            </div>
+                        </div>\n'''
+
             gallery_sections_html += f'                    <div class="gallery-category" data-category="{html.escape(cat_title)}" style="display: none;">\n'
             gallery_sections_html += f'                        <h3>{cat_title}</h3>\n'
             gallery_sections_html += f'                        <div class="gallery-carousel">\n'
@@ -869,36 +879,12 @@ def update_html():
             gallery_sections_html += '                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>\n'
             gallery_sections_html += '                    </div>\n'
 
-        # 交錯混合各類別精選照片（Round-robin），讓不同主題自然散落在拼貼畫布上
-        interleaved_collage = []
-        cat_keys = list(top_by_category.keys())
-        for idx in range(3):
-            for k in cat_keys:
-                if idx < len(top_by_category[k]):
-                    interleaved_collage.append(top_by_category[k][idx])
-
-        collage_cards_html = ""
-        for item in interleaved_collage:
-            c_title = item["category"]
-            c_img = item["img_url"]
-            collage_cards_html += f'''                        <div class="collage-item" data-target-category="{html.escape(c_title)}" onclick="filterGalleryCategory(this.dataset.targetCategory)">
-                            <div class="collage-photo-frame">
-                                <img src="{c_img}" alt="{html.escape(c_title)}" loading="lazy">
-                            </div>
-                            <div class="collage-handwritten-tag">
-                                <svg class="handwritten-arrow" viewBox="0 0 28 24">
-                                    <path d="M4 19 C 10 18, 17 13, 21 5 M 15 6 L 21 5 L 23 11" />
-                                </svg>
-                                <span>{html.escape(c_title)}</span>
-                            </div>
-                        </div>\n'''
-
         collage_html = f'''                    <div class="gallery-collage-stage" id="gallery-collage-stage">
                         <p class="collage-header-note">
-                            <span>Click any snapshot to explore its collection ✦</span>
+                            <span>Click any photo stack to explore its collection ✦</span>
                         </p>
-                        <div class="gallery-collage-grid">
-{collage_cards_html}                        </div>
+                        <div class="gallery-stacks-grid">
+{stacks_html}                        </div>
                     </div>\n'''
 
         gallery_html = collage_html + gallery_sections_html
@@ -914,7 +900,7 @@ def update_html():
             print(f"✅ 已更新 {gal_file}")
         else:
             print(f"❌ 錯誤：在 {gal_file} 中找不到 Gallery Start Tag")
-            
+
     # ====== 3. 更新 sitemap.xml ======
     update_sitemap(sitemap_entries)
     print("🎉 全部 HTML 分頁、獨立文章頁、首頁封面與 Sitemap 更新完畢！")
