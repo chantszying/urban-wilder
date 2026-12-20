@@ -361,7 +361,6 @@ def update_sitemap(post_entries):
 def fetch_ig_posts():
     print("開始抓取 Instagram 所有歷史貼文（含讚數、多張照片與自動翻頁）...")
     all_posts = []
-    # 已加入 like_count 欄位
     url = f"https://graph.facebook.com/v18.0/{IG_USER_ID}/media?fields=id,caption,media_url,permalink,timestamp,media_type,like_count,children{{media_url}}&access_token={ACCESS_TOKEN}&limit=100"
     
     while url:
@@ -405,7 +404,6 @@ def update_html():
 
         cards_html = []
         matched_posts = []
-        unique_locations = set()
         post_count = 0
 
         for post in posts:
@@ -432,7 +430,6 @@ def update_html():
 
             location_name = extract_location(caption)
             if location_name:
-                unique_locations.add(location_name)
                 loc_attr = f'data-location="{html.escape(location_name)}"'
                 location_html = f'''
                     <div style="font-size: 13px; color: var(--accent); margin-bottom: 8px; font-weight: bold;">
@@ -503,19 +500,74 @@ def update_html():
         if cover_path:
             save_top_liked_cover(matched_posts, cover_path)
 
-        dropdown_html = ""
-        if hashtag == "#urbanwildertravel" and unique_locations:
-            options = '<option value="all">All Locations / 全部地區</option>\n'
-            for loc in sorted(unique_locations):
-                options += f'                    <option value="{html.escape(loc)}">{html.escape(loc)}</option>\n'
-            dropdown_html = f"""
-            <div class="content-dropdown-wrapper" style="margin-bottom: 25px;">
-                <select class="content-select" onchange="filterTravelLocation(this.value)">
-{options}                </select>
-            </div>
-            """
+        # 針對 Travel Blog 生成「國家剪貼簿目錄」＋「點擊後展開的遊記列表」
+        if hashtag == "#urbanwildertravel":
+            loc_groups = {}
+            for p in matched_posts:
+                cap = normalize_text(p.get('caption') or '')
+                loc = extract_location(cap) or "Other"
+                loc_groups.setdefault(loc, []).append(p)
 
-        generated_html = dropdown_html + '\n<div class="feed-list">\n' + "".join(cards_html) + '\n</div>\n'
+            scrapbook_cards = []
+            for loc in sorted(loc_groups.keys()):
+                sorted_p = sorted(loc_groups[loc], key=lambda x: x.get('like_count') or 0, reverse=True)
+                top_imgs = []
+                for p in sorted_p:
+                    img = get_first_image_url(p)
+                    if img and img not in top_imgs:
+                        top_imgs.append(img)
+                    if len(top_imgs) >= 2:
+                        break
+                if not top_imgs:
+                    continue
+
+                if len(top_imgs) >= 2:
+                    photos_slot = f'''
+                        <div class="scrapbook-photos has-two">
+                            <span class="washi-tape"></span>
+                            <img src="{top_imgs[1]}" alt="{html.escape(loc)}" class="scrapbook-photo-sub" loading="lazy">
+                            <img src="{top_imgs[0]}" alt="{html.escape(loc)}" class="scrapbook-photo-main" loading="lazy">
+                        </div>'''
+                else:
+                    photos_slot = f'''
+                        <div class="scrapbook-photos">
+                            <span class="washi-tape"></span>
+                            <img src="{top_imgs[0]}" alt="{html.escape(loc)}" class="scrapbook-photo-main" loading="lazy">
+                        </div>'''
+
+                post_num = len(loc_groups[loc])
+                scrapbook_cards.append(f'''
+                    <div class="country-scrapbook-card" data-country="{html.escape(loc)}" onclick="openCountryBlog(this.dataset.country)">
+                        {photos_slot}
+                        <h3 class="country-name">{html.escape(loc)}</h3>
+                        <div class="country-cta">
+                            <span class="en">READ {post_num} STORIES ▸</span>
+                            <span class="lang-zh">查看 {post_num} 篇遊記 ▸</span>
+                        </div>
+                    </div>''')
+
+            generated_html = f'''
+            <div class="travel-scrapbook-wrapper">
+                <div class="travel-scrapbook-grid" id="travel-country-grid">
+                    {"".join(scrapbook_cards)}
+                </div>
+                <div id="travel-posts-view" style="display: none;">
+                    <div class="country-view-bar">
+                        <button class="back-to-countries-btn" onclick="closeCountryBlog()">
+                            <span class="en">← All Destinations</span>
+                            <span class="lang-zh">← 返回國家目錄</span>
+                        </button>
+                        <h2 class="active-country-heading" id="active-country-heading"></h2>
+                    </div>
+                    <div class="feed-list">
+                        {"".join(cards_html)}
+                    </div>
+                </div>
+            </div>
+            '''
+        else:
+            generated_html = '\n<div class="feed-list">\n' + "".join(cards_html) + '\n</div>\n'
+
         print(f"[{hashtag}] 處理完畢，共找到 {post_count} 篇符合的貼文。")
 
         pattern = rf"({re.escape(start_tag)})(.*?)({re.escape(end_tag)})"
