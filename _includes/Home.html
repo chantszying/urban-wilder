@@ -109,12 +109,17 @@ header {
 
 .hero-zine-footer {
     font-family: 'Space Mono', monospace;
-    font-size: 0.85rem;
-    line-height: 1.7;
+    font-size: 0.84rem;
+    line-height: 1.8;
     opacity: 0.92;
 }
+.hero-coords {
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    opacity: 0.85;
+}
 
-/* 漂浮標籤盒 */
+/* 漂浮可點擊標籤盒 */
 .zine-tag {
     position: absolute;
     background: rgba(247, 249, 242, 0.94);
@@ -124,8 +129,15 @@ header {
     font-family: 'Space Mono', monospace;
     font-size: 0.76rem;
     font-weight: 700;
+    text-decoration: none;
     box-shadow: 2px 3px 0 rgba(44, 56, 39, 0.22);
     z-index: 2;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.zine-tag:hover {
+    transform: translateY(-3px) rotate(-1deg);
+    background: #ffffff;
 }
 .zine-tag::before {
     content: "";
@@ -136,10 +148,23 @@ header {
     height: 9px;
     background: #5c3a47;
 }
-.tag-1 { top: 18%; left: 6%; }
-.tag-2 { top: 38%; left: 16%; }
-.tag-3 { top: 30%; right: 12%; }
-.tag-4 { bottom: 14%; right: 6%; }
+.tag-1 { top: 16%; left: 6%; }
+.tag-2 { top: 38%; left: 15%; }
+.tag-3 { top: 22%; right: 10%; }
+.tag-4 { bottom: 18%; right: 6%; }
+.tag-5 { bottom: 16%; left: 8%; }
+
+/* 疊在 Urban Wildlife 標籤右上角的迷你貼紙 */
+.tag-mini-sticker {
+    position: absolute;
+    top: -22px;
+    right: -14px;
+    height: 34px;
+    width: auto;
+    transform: rotate(10deg);
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.22));
+    pointer-events: none;
+}
 
 /* ═══ 2. 中間區塊：藍曬 × 鋸齒郵票邊緣 135 幻燈片 ═══ */
 .slide-section {
@@ -263,7 +288,7 @@ header {
     border-radius: 10px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.065' numOctaves='5' stitchTiles='stitch' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='0.85'%3E%3CfeDistantLight azimuth='45' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
-    opacity: 0.24;
+    opacity: 0.75; /* 👈 可微調棉花紙紋理深淺（0.18 更細滑 ~ 0.32 更立體） */
     pointer-events: none;
     z-index: 2;
 }
@@ -359,7 +384,28 @@ header {
 }
 
 @media (max-width: 768px) {
-    .zine-tag { display: none; }
+    /* 手機版改為整齊置中排列在頭像上方 */
+    .zine-tag {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        display: inline-block;
+        margin: 6px 6px 8px;
+        padding: 4px 10px;
+        font-size: 0.7rem;
+    }
+    .tag-mini-sticker {
+        height: 26px;
+        top: -16px;
+        right: -10px;
+    }
+    .hero-portrait-wrap {
+        display: block;
+        width: fit-content;
+        margin: 14px auto 18px;
+    }
     .about-editorial { grid-template-columns: 1fr; }
     .about-photo-col .main-photo { border-radius: 10px 10px 0 0; max-height: 280px; }
     .about-overlap-sticker { top: -18px; right: 12px; height: 70px; }
@@ -383,10 +429,15 @@ header {
         <div class="hero-zine-top">ACADEMICS · FILM PHOTOGRAPHY · URBAN WILDLIFE</div>
         <div class="hero-zine-sub">RESEARCHER &amp; VISUAL STORYTELLER</div>
 
-        <div class="zine-tag tag-1">Environmental Science</div>
-        <div class="zine-tag tag-2">135 &amp; 120 Film</div>
-        <div class="zine-tag tag-3">Cyanotype</div>
-        <div class="zine-tag tag-4">Urban Wildlife</div>
+        <!-- 5 大主題可點擊標籤（CV 尚未公開前可先將 cv.html 暫改為 #about-me） -->
+        <a href="cv.html" class="zine-tag tag-1">Environmental Science</a>
+        <a href="cameras.html" class="zine-tag tag-2">135 &amp; 120 Film</a>
+        <a href="project.html" class="zine-tag tag-3">Cyanotype</a>
+        <a href="gallery.html" class="zine-tag tag-4">
+            Urban Wildlife
+            <img src="Image/stickers/花細狹口蛙.png" alt="" class="tag-mini-sticker">
+        </a>
+        <a href="travel.html" class="zine-tag tag-5">Field &amp; Travel</a>
 
         <div class="hero-portrait-wrap">
             <img src="Image/Profile.jpeg" alt="Chan Tsz Ying 陳芷瑩">
@@ -396,7 +447,7 @@ header {
 
         <div class="hero-zine-footer">
             <div>CHAN TSZ YING · 陳芷瑩</div>
-            <div>2026</div>
+            <div class="hero-coords">2026 · 22.3° N, 114.2° E · HONG KONG</div>
         </div>
     </div>
 </section>
@@ -413,7 +464,7 @@ header {
         <a href="travel.html" class="slide-mount">
             <div class="slide-header"><span>KODACHROME 135</span><span>01A</span></div>
             <div class="slide-window">
-                <img src="Image/Profile.jpeg" alt="Travel Blog">
+                <img src="Image/cover_travel.jpg" onerror="this.src='Image/Profile.jpeg'" alt="Travel Blog">
             </div>
             <div class="slide-info-title">
                 <span><span class="en">Travel Blog</span><span class="lang-zh">旅遊日誌</span></span>
@@ -429,7 +480,7 @@ header {
         <a href="project.html" class="slide-mount">
             <div class="slide-header"><span>CYANOTYPE LAB</span><span>02A</span></div>
             <div class="slide-window">
-                <img src="Image/Profile.jpeg" alt="Projects">
+                <img src="Image/cover_project.jpg" onerror="this.src='Image/Profile.jpeg'" alt="Projects">
             </div>
             <div class="slide-info-title">
                 <span><span class="en">Projects</span><span class="lang-zh">小小企劃</span></span>
@@ -445,7 +496,7 @@ header {
         <a href="gallery.html" class="slide-mount">
             <div class="slide-header"><span>URBAN WILDLIFE</span><span>03A</span></div>
             <div class="slide-window">
-                <img src="Image/Profile.jpeg" alt="My Gallery">
+                <img src="Image/cover_gallery.jpg" onerror="this.src='Image/Profile.jpeg'" alt="My Gallery">
             </div>
             <div class="slide-info-title">
                 <span><span class="en">My Gallery</span><span class="lang-zh">相片集</span></span>
@@ -476,7 +527,7 @@ header {
 </section>
 
 <!-- ─── 區塊 3：個人介紹（柔軟棉花紙質感） ─── -->
-<section class="about-editorial">
+<section class="about-editorial" id="about-me">
     <div class="about-photo-col">
         <img src="Image/Profile.jpeg" alt="Chan Tsz Ying" class="main-photo">
         <img src="Image/stickers/毛墊蜂.png" alt="" class="about-overlap-sticker">
@@ -484,7 +535,7 @@ header {
     <div class="about-text-col">
         <h2 class="about-title">About ME</h2>
         <p class="en">
-            Hello, I'm Chan Tsz Ying (@urban.wilder). Welcome to my personal corner of the internet where I share my academic research in environmental management, film photography, and encounters with urban wildlife.
+            Hello, I'm Chan Tsz Ying (@urban.wilder). Welcome to my personal website, where I share my academic research, film photography, and encounters with urban wildlife. My passion for nature and environmental issues began with an unforgettable freshwater and amphibian eco-tour, which inspired me to complete my Environmental Management degrees at HKBU and HKU, and embark on my MPhil research journey.
         </p>
         <p class="lang-zh">
             你好，我是陳芷瑩（Chan Tsz Ying）。歡迎來到我的個人網站，我會在這裡分享我的學術研究、底片攝影，以及與城市野生動物的相遇。我對自然與環境議題的熱情，源自於一次難忘的淡水與兩棲動物生態導覽，並啟發我先後於 HKBU 與 HKU 完成環境管理學位，展開我的 MPhil 研究旅程。
