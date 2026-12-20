@@ -2,6 +2,7 @@ import os
 import re
 import json
 import html
+import time
 import unicodedata
 from datetime import datetime
 import requests
@@ -48,6 +49,9 @@ GALLERY_CONFIG = {
     ]
 }
 
+# 快取已查詢過的地點，避免重複發送請求
+COUNTRY_CACHE = {}
+
 def normalize_text(text):
     """將 Unicode 數學粗體/斜體字元轉換為標準英數字，利於 Google 建立索引"""
     if not text:
@@ -67,6 +71,46 @@ def extract_location(caption):
     if location_match:
         return location_match.group(1).split('#')[0].strip()
     return ""
+
+def extract_country(location_name):
+    """透過 OpenStreetMap 自動將任意中英文城市／地區轉換為統一的英文國家名"""
+    if not location_name:
+        return "Other"
+
+    loc_clean = location_name.strip()
+    if loc_clean in COUNTRY_CACHE:
+        return COUNTRY_CACHE[loc_clean]
+
+    # 修正極少數常見異體字，提高地圖辨識率
+    query = loc_clean.replace("惠洲", "惠州")
+
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={
+                "q": query,
+                "format": "json",
+                "addressdetails": 1,
+                "limit": 1,
+                "accept-language": "en"
+            },
+            headers={"User-Agent": "UrbanWilderBlog/1.0 (chantszying.github.io)"},
+            timeout=10
+        )
+        time.sleep(1.1)  # 遵守 OpenStreetMap 免費 API 的每秒 1 次請求限制
+
+        if resp.status_code == 200 and resp.json():
+            country = resp.json()[0].get("address", {}).get("country")
+            if country:
+                COUNTRY_CACHE[loc_clean] = country
+                return country
+    except Exception as e:
+        print(f"⚠️ 地點自動辨識失敗 ({loc_clean})：{e}")
+
+    # 若網路異常或查無結果，自動退回用逗號取最後一段（例如 "Tokyo, Japan" -> "Japan"）
+    fallback = loc_clean.split(",")[-1].strip() if "," in loc_clean else loc_clean
+    COUNTRY_CACHE[loc_clean] = fallback
+    return fallback
 
 def extract_clean_title(caption, location_name=""):
     """自動擷取貼文第一句有效文字，並結合地點組成 SEO 標題"""
@@ -429,15 +473,15 @@ def update_html():
                 image_urls.append(post.get('media_url'))
 
             location_name = extract_location(caption)
+            country_name = extract_country(location_name)
+            loc_attr = f'data-location="{html.escape(country_name)}"'
             if location_name:
-                loc_attr = f'data-location="{html.escape(location_name)}"'
                 location_html = f'''
                     <div style="font-size: 13px; color: var(--accent); margin-bottom: 8px; font-weight: bold;">
                         <i class="fa-solid fa-location-dot"></i> {html.escape(location_name)}
                     </div>
                 '''
             else:
-                loc_attr = 'data-location="unknown"'
                 location_html = ''
 
             seo_title = extract_clean_title(caption, location_name)
@@ -505,7 +549,7 @@ def update_html():
             loc_groups = {}
             for p in matched_posts:
                 cap = normalize_text(p.get('caption') or '')
-                loc = extract_location(cap) or "Other"
+                loc = extract_country(extract_location(cap))
                 loc_groups.setdefault(loc, []).append(p)
 
             scrapbook_cards = []
