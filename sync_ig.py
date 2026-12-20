@@ -35,15 +35,19 @@ FEED_CONFIGS = [
     }
 ]
 
-# Gallery 類別設定 (指向 _includes/MyGallery.html)
+# Gallery 類別設定 (Film Photo 自動排除貓狗標籤，避免重複顯示)
 GALLERY_CONFIG = {
     "file_path": "_includes/MyGallery.html",
     "start_tag": "<!-- IG_GALLERY_POSTS_START -->",
     "end_tag": "<!-- IG_GALLERY_POSTS_END -->",
     "cover_path": "Image/cover_gallery.jpg",
     "categories": [
-        {"title": "Film Photo", "hashtags": ["#urbanwilderfilm"]},
-        {"title": "Cat & Dog", "hashtags": ["#urbanwilderdog", "#urbanwildercat"]},
+        {
+            "title": "Film Photo",
+            "hashtags": ["#urbanwilderfilm"],
+            "exclude_hashtags": ["#urbanwilderdog", "#urbanwilderdogs", "#urbanwildercat", "#urbanwildercats"]
+        },
+        {"title": "Cat & Dog", "hashtags": ["#urbanwilderdog", "#urbanwilderdogs", "#urbanwildercat", "#urbanwildercats"]},
         {"title": "Bee & Wasp", "hashtags": ["#urbanwilderwasps", "#urbanwilderbees"]},
         {"title": "Butterfly", "hashtags": ["#urbanwilderbutterfly"]}
     ]
@@ -57,6 +61,47 @@ def normalize_text(text):
     if not text:
         return ""
     return unicodedata.normalize("NFKC", text)
+
+def format_caption_html(caption):
+    """移除開頭佔位用的句點 '.'，並將 IG 裝飾分隔線轉換成乾淨的 HTML <hr>"""
+    if not caption:
+        return ""
+
+    lines = caption.splitlines()
+    # 移除開頭僅包含句點、空白或中間點的佔位行
+    while lines and re.fullmatch(r'[\s.·•。]*', lines[0]):
+        lines.pop(0)
+
+    output_parts = []
+    for line in lines:
+        stripped = line.strip()
+        # 偵測裝飾分隔線：包含連續線條/波浪/星點符號，且不含中英文字母或數字
+        has_repeated_ornament = bool(
+            re.search(r'(?:[─—–\-_═〰~]\s*){3,}', stripped)
+            or re.search(r'(?:\.:|\*・|・°|⋆⋅){2,}', stripped)
+        )
+        has_normal_text = bool(re.search(r'[A-Za-z0-9\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]', stripped))
+
+        if stripped and has_repeated_ornament and not has_normal_text:
+            # 避免連續重複輸出多條 <hr>
+            if not output_parts or output_parts[-1] != '<hr class="post-divider">':
+                output_parts.append('<hr class="post-divider">')
+        else:
+            output_parts.append(html.escape(line))
+
+    # 組合 HTML，確保 <hr> 前後不會多出空行 <br>
+    html_chunks = []
+    for idx, part in enumerate(output_parts):
+        if part == '<hr class="post-divider">':
+            while html_chunks and html_chunks[-1] == '<br>':
+                html_chunks.pop()
+            html_chunks.append(part)
+        else:
+            if html_chunks and html_chunks[-1] != '<hr class="post-divider">':
+                html_chunks.append('<br>')
+            html_chunks.append(part)
+
+    return "".join(html_chunks)
 
 def extract_shortcode(permalink, post_id):
     """從 IG 網址擷取短代碼作為獨立網頁檔名 (例如 DcIVh4Djw7l)"""
@@ -81,7 +126,6 @@ def extract_country(location_name):
     if loc_clean in COUNTRY_CACHE:
         return COUNTRY_CACHE[loc_clean]
 
-    # 修正極少數常見異體字，提高地圖辨識率
     query = loc_clean.replace("惠洲", "惠州")
 
     try:
@@ -97,7 +141,7 @@ def extract_country(location_name):
             headers={"User-Agent": "UrbanWilderBlog/1.0 (chantszying.github.io)"},
             timeout=10
         )
-        time.sleep(1.1)  # 遵守 OpenStreetMap 免費 API 的每秒 1 次請求限制
+        time.sleep(1.1)
 
         if resp.status_code == 200 and resp.json():
             country = resp.json()[0].get("address", {}).get("country")
@@ -107,14 +151,13 @@ def extract_country(location_name):
     except Exception as e:
         print(f"⚠️ 地點自動辨識失敗 ({loc_clean})：{e}")
 
-    # 若網路異常或查無結果，自動退回用逗號取最後一段（例如 "Tokyo, Japan" -> "Japan"）
     fallback = loc_clean.split(",")[-1].strip() if "," in loc_clean else loc_clean
     COUNTRY_CACHE[loc_clean] = fallback
     return fallback
 
 def extract_clean_title(caption, location_name=""):
     """自動擷取貼文第一句有效文字，並結合地點組成 SEO 標題"""
-    lines = [line.strip() for line in caption.splitlines() if line.strip() and line.strip() != '.']
+    lines = [line.strip() for line in caption.splitlines() if line.strip() and not re.fullmatch(r'[\s.·•。]*', line)]
     first_line = lines[0] if lines else "Urban Wilder Post"
     clean_first = re.sub(r'^[.\s]+', '', first_line)[:45]
     if location_name and location_name not in clean_first:
@@ -164,7 +207,7 @@ def save_top_liked_cover(posts, output_path):
         print(f"⚠️ 下載封面發生錯誤 {output_path}：{e}")
 
 def generate_post_page(shortcode, title, description, location_name, image_urls, formatted_caption, permalink, timestamp, back_url, back_label):
-    """為單篇貼文生成獨立的 SEO HTML 頁面"""
+    """為單篇貼文生成獨立的 SEO HTML 頁面（支援左右滑動照片與指示點）"""
     os.makedirs(POSTS_DIR, exist_ok=True)
     post_url = f"{SITE_URL}/{POSTS_DIR}/{shortcode}.html"
     pub_date = (timestamp or datetime.utcnow().isoformat())[:10]
@@ -192,9 +235,27 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
     photos_html = ""
     for idx, img_url in enumerate(image_urls, start=1):
         photos_html += f"""
-            <figure class="post-figure">
-                <img src="{img_url}" alt="{html.escape(title)} - Photo {idx}" loading="lazy">
-            </figure>"""
+                <figure class="post-figure">
+                    <img src="{img_url}" alt="{html.escape(title)} - Photo {idx}" loading="lazy">
+                </figure>"""
+
+    total_imgs = len(image_urls)
+    if total_imgs > 1:
+        dots_items = "".join(
+            f'<button type="button" class="carousel-dot{" active" if i == 0 else ""}" aria-label="Photo {i+1}"></button>'
+            for i in range(total_imgs)
+        )
+        controls_html = f"""
+            <div class="carousel-controls">
+                <div class="carousel-dots" id="post-carousel-dots">{dots_items}</div>
+                <div class="carousel-counter" id="post-carousel-counter">1 / {total_imgs}</div>
+            </div>"""
+        nav_arrows_html = """
+            <button type="button" class="carousel-arrow prev" id="post-prev-btn" aria-label="Previous photo">‹</button>
+            <button type="button" class="carousel-arrow next" id="post-next-btn" aria-label="Next photo">›</button>"""
+    else:
+        controls_html = ""
+        nav_arrows_html = ""
 
     loc_badge = f'<div class="post-location"><i class="fa-solid fa-location-dot"></i> {html.escape(location_name)}</div>' if location_name else ""
 
@@ -277,32 +338,106 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
             color: var(--accent);
             font-weight: bold;
         }}
+        /* 左右滑動照片輪播 */
+        .post-carousel-wrapper {{
+            position: relative;
+            margin-bottom: 28px;
+        }}
         .post-gallery {{
             display: flex;
-            flex-direction: column;
-            gap: 18px;
-            margin-bottom: 30px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            border-radius: 8px;
+            background: #f9f9f9;
+            scrollbar-width: none;
+        }}
+        .post-gallery::-webkit-scrollbar {{
+            display: none;
         }}
         .post-figure {{
+            flex: 0 0 100%;
+            width: 100%;
+            scroll-snap-align: center;
             margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
             background: #f9f9f9;
-            border-radius: 6px;
-            overflow: hidden;
-            text-align: center;
         }}
         .post-figure img {{
             max-width: 100%;
-            max-height: 75vh;
+            max-height: 72vh;
             width: auto;
             height: auto;
             display: block;
-            margin: 0 auto;
             object-fit: contain;
+        }}
+        .carousel-arrow {{
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(23, 59, 60, 0.72);
+            color: #fff;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            transition: background 0.2s;
+        }}
+        .carousel-arrow:hover {{ background: rgba(23, 59, 60, 0.95); }}
+        .carousel-arrow.prev {{ left: 10px; }}
+        .carousel-arrow.next {{ right: 10px; }}
+        .carousel-controls {{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+        }}
+        .carousel-dots {{
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }}
+        .carousel-dot {{
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            border: none;
+            padding: 0;
+            background: #cbd6d6;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }}
+        .carousel-dot.active {{
+            background: var(--primary);
+            transform: scale(1.3);
+        }}
+        .carousel-counter {{
+            font-family: sans-serif;
+            font-size: 12px;
+            color: var(--text-light);
+            letter-spacing: 1px;
         }}
         .post-body {{
             font-size: 15.5px;
             color: var(--text);
             word-break: break-word;
+        }}
+        hr.post-divider {{
+            border: none;
+            border-top: 1px solid rgba(23, 59, 60, 0.2);
+            margin: 18px 0;
         }}
         .post-actions {{
             margin-top: 35px;
@@ -334,6 +469,7 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
         @media (max-width: 768px) {{
             article.card {{ padding: 22px 16px; }}
             h1 {{ font-size: 1.45rem; }}
+            .carousel-arrow {{ width: 30px; height: 30px; font-size: 18px; }}
         }}
     </style>
 </head>
@@ -348,7 +484,11 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
                 {loc_badge}
                 <div><i class="fa-regular fa-calendar"></i> {pub_date}</div>
             </div>
-            <div class="post-gallery">{photos_html}
+            <div class="post-carousel-wrapper">
+                {nav_arrows_html}
+                <div class="post-gallery" id="post-gallery">{photos_html}
+                </div>
+                {controls_html}
             </div>
             <div class="post-body">
                 {formatted_caption}
@@ -359,6 +499,41 @@ def generate_post_page(shortcode, title, description, location_name, image_urls,
             </div>
         </article>
     </main>
+    <script>
+    (function () {{
+        const gallery = document.getElementById('post-gallery');
+        const dots = document.querySelectorAll('#post-carousel-dots .carousel-dot');
+        const counter = document.getElementById('post-carousel-counter');
+        const prevBtn = document.getElementById('post-prev-btn');
+        const nextBtn = document.getElementById('post-next-btn');
+        if (!gallery || dots.length <= 1) return;
+
+        let currentIndex = 0;
+        const total = dots.length;
+
+        function updateUI(idx) {{
+            currentIndex = idx;
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+            if (counter) counter.textContent = (idx + 1) + ' / ' + total;
+        }}
+
+        function goTo(idx) {{
+            const target = Math.max(0, Math.min(total - 1, idx));
+            gallery.scrollTo({{ left: target * gallery.clientWidth, behavior: 'smooth' }});
+        }}
+
+        gallery.addEventListener('scroll', function () {{
+            const idx = Math.round(gallery.scrollLeft / gallery.clientWidth);
+            if (idx !== currentIndex && idx >= 0 && idx < total) {{
+                updateUI(idx);
+            }}
+        }}, {{ passive: true }});
+
+        dots.forEach((dot, idx) => dot.addEventListener('click', () => goTo(idx)));
+        if (prevBtn) prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+    }})();
+    </script>
 </body>
 </html>
 """
@@ -487,7 +662,7 @@ def update_html():
 
             seo_title = extract_clean_title(caption, location_name)
             meta_desc = build_meta_description(caption)
-            formatted_caption = html.escape(caption).replace('\n', '<br>')
+            formatted_caption = format_caption_html(caption)
 
             if shortcode not in generated_shortcodes:
                 post_url, pub_date = generate_post_page(
@@ -507,10 +682,20 @@ def update_html():
                 """
             photos_html_block += '</div>'
 
+            # 多張照片時在下方加上圓點指示器（Dots）
+            if len(image_urls) > 1:
+                dots_html = '<div class="carousel-dots">' + "".join(
+                    f'<span class="carousel-dot{" active" if i == 0 else ""}"></span>'
+                    for i in range(len(image_urls))
+                ) + '</div>'
+            else:
+                dots_html = ''
+
             post_html = f"""
                     <div class="feed-card" {loc_attr}>
                         <div class="feed-photo">
                             {photos_html_block}
+                            {dots_html}
                         </div>
                         <div class="feed-content">
                             <div class="feed-header">
@@ -541,11 +726,9 @@ def update_html():
             cards_html.append(post_html)
             post_count += 1
 
-        # 儲存該分類最多 Likes 的照片作為首頁封面
         if cover_path:
             save_top_liked_cover(matched_posts, cover_path)
 
-        # 針對 Travel Blog 生成「Welcome to the Blog 國家目錄」＋「點擊後展開的遊記列表（含右上角 SORT BY 城市）」
         if hashtag == "#urbanwildertravel":
             loc_groups = {}
             loc_cities = {}
@@ -625,7 +808,7 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-    # ====== 2. 處理 Gallery 區塊 + 更新最高讚數封面 ======
+    # ====== 2. 處理 Gallery 區塊（排除貓狗重複照 + 附上滑動進度桿） ======
     gal_file = GALLERY_CONFIG["file_path"]
     all_gallery_posts = []
     if os.path.exists(gal_file):
@@ -635,13 +818,20 @@ def update_html():
         gallery_html = ""
         for cat in GALLERY_CONFIG["categories"]:
             cat_title = cat["title"]
-            cat_hashtags = cat["hashtags"]
-            cat_posts = [p for p in posts if any(tag in (p.get('caption') or '') for tag in cat_hashtags)]
+            cat_hashtags = [t.lower() for t in cat["hashtags"]]
+            exclude_hashtags = [t.lower() for t in cat.get("exclude_hashtags", [])]
+
+            cat_posts = []
+            for p in posts:
+                cap_lower = (p.get('caption') or '').lower()
+                if any(tag in cap_lower for tag in cat_hashtags) and not any(ex in cap_lower for ex in exclude_hashtags):
+                    cat_posts.append(p)
+
             if not cat_posts:
                 continue
 
             all_gallery_posts.extend(cat_posts)
-            gallery_html += f'                    <div class="gallery-category">\n'
+            gallery_html += f'                    <div class="gallery-category" data-category="{html.escape(cat_title)}">\n'
             gallery_html += f'                        <h3>{cat_title}</h3>\n'
             gallery_html += f'                        <div class="gallery-carousel">\n'
 
@@ -661,9 +851,9 @@ def update_html():
                             </a>\n'''
 
             gallery_html += '                        </div>\n'
+            gallery_html += '                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>\n'
             gallery_html += '                    </div>\n'
 
-        # 儲存所有 Gallery 分類中最多 Likes 的照片作為首頁封面
         if GALLERY_CONFIG.get("cover_path"):
             save_top_liked_cover(all_gallery_posts, GALLERY_CONFIG["cover_path"])
 
