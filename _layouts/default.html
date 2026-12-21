@@ -35,6 +35,14 @@
         .standalone-page .page-section,
         .standalone-page .sub-tab-content { display: block !important; }
 
+        /* 全站統一的頂部簡介字色（與 cameras.html 一致） */
+        .page-intro-text {
+            color: var(--text-light);
+            max-width: 760px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
         #lang-toggle-btn {
             background-color: transparent;
             color: var(--accent);
@@ -59,12 +67,16 @@
         header h1 { font-size: 2.5rem; margin: 0 0 10px 0; letter-spacing: 1.5px; }
         header p { margin: 0; font-style: italic; opacity: 0.85; font-size: 1.1rem; color: #d1e2e3; }
         header.photo-bg {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('https://cdn.assets.lomography.com/64/61fb86fda82bde7c2d4272ea38d9fd973007b7/1216x1221x1.jpg?auth=973c4a406e72c3047187e4d5cc3a6559299dce83124c61c214714ae19c2f7cdb');
+            background-image: linear-gradient(rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.52)), url('https://cdn.assets.lomography.com/64/61fb86fda82bde7c2d4272ea38d9fd973007b7/1216x1221x1.jpg?auth=973c4a406e72c3047187e4d5cc3a6559299dce83124c61c214714ae19c2f7cdb');
             background-size: cover;
             background-position: center 30%;
             padding: 75px 20px;
         }
         header.photo-bg h1, header.photo-bg p { text-shadow: 1px 2px 8px rgba(0,0,0,0.85); }
+        header.photo-bg .page-intro-text {
+            color: #e6eded;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+        }
 
         nav {
             display: flex;
@@ -204,7 +216,7 @@
 
     <header class="{% if page.active_nav == 'photography' %}photo-bg{% endif %}">
         <div style="max-width: 840px; margin: 0 auto; padding: 0 20px;">
-            <p style="font-style: normal; font-size: 1.02rem; line-height: 1.85; opacity: 0.95; color: #f4f7f7; margin: 0;">
+            <p class="page-intro-text" style="font-style: normal; font-size: 1.02rem; margin: 0 auto;">
                 <span class="en">The city is far more alive than it seems. As an Environmental Management researcher and photographer, I document the neighbors sharing our urban spaces during fieldwork and daily walks—from neighborhood cats and dogs to native bees, wasps, and butterflies. This gallery serves both as my visual archive for practicing species identification and ecological observation, and as an invitation to notice the charm of Hong Kong's micro-ecology. Open to collaborations with conservation groups, community projects, and educators to promote urban biodiversity documentation through visual storytelling.</span>
                 <span class="lang-zh">城市其實比我們想像中更熱鬧。作為一名環境管理研究生與攝影師，我習慣在出田野與日常散步時，用鏡頭記下這些與我們共享空間的鄰居——從街角的社區貓狗，到花叢間穿梭的無墊蜂、土蜂與蝴蝶。這個相片庫既是我練習物種辨識與生態觀察的視覺檔案，也希望讓更多人看見香港微觀生態的可愛之處。歡迎生態保育機構、社區項目或教育單位交流合作，一同用影像推動城市生物多樣性紀錄。</span>
             </p>
@@ -250,8 +262,8 @@
 
     <footer>
         <div style="margin-bottom: 8px;">
-            <span class="en">Connect: <a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · </span>
-            <span class="lang-zh">聯絡方式：<a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · </span>
+            <span class="en">Connect: <a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · <a href="cv.html">Academic Profile (CV)</a></span>
+            <span class="lang-zh">聯絡方式：<a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · <a href="cv.html">學術履歷 (CV)</a></span>
         </div>
         <div>
             <span class="en">Designed &amp; curated by Chan Tsz Ying · 2026</span>
@@ -356,3 +368,4 @@
     </script>
 </body>
 </html>
+```[cite: 30]
