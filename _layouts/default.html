@@ -59,25 +59,12 @@
         header h1 { font-size: 2.5rem; margin: 0 0 10px 0; letter-spacing: 1.5px; }
         header p { margin: 0; font-style: italic; opacity: 0.85; font-size: 1.1rem; color: #d1e2e3; }
         header.photo-bg {
-            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('https://cdn.assets.lomography.com/64/61fb86fda82bde7c2d4272ea38d9fd973007b7/1216x1221x1.jpg?auth=973c4a406e72c3047187e4d5cc3a6559299dce83124c61c214714ae19c2f7cdb');
+            background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('https://cdn.assets.lomography.com/64/61fb86fda82bde7c2d4272ea38d9fd973007b7/1216x1221x1.jpg?auth=973c4a406e72c3047187e4d5cc3a6559299dce83124c61c214714ae19c2f7cdb');
             background-size: cover;
             background-position: center 30%;
-            padding: 90px 20px;
+            padding: 75px 20px;
         }
-        header.photo-bg h1, header.photo-bg p { text-shadow: 2px 2px 8px rgba(0,0,0,0.8); }
-        body.keep-header header { display: none !important; }
-
-        /* 各分頁頂部個人引言區塊 */
-        .page-intro-box {
-            max-width: 820px;
-            margin: 0 auto 28px;
-            padding: 0 8px;
-            text-align: center;
-            color: var(--text);
-            font-size: 0.96rem;
-            line-height: 1.85;
-        }
-        .page-intro-box p { margin: 0; }
+        header.photo-bg h1, header.photo-bg p { text-shadow: 1px 2px 8px rgba(0,0,0,0.85); }
 
         nav {
             display: flex;
@@ -216,14 +203,12 @@
 <body class="lang-en standalone-page">
 
     <header class="{% if page.active_nav == 'photography' %}photo-bg{% endif %}">
-        <h1>
-            <span class="en">Welcome to Tsz Ying Profile</span>
-            <span class="lang-zh">歡迎來到 Tsz Ying 的個人網站</span>
-        </h1>
-        <p>
-            <span class="en">Focusing on Academics, Photography and Urban Wildlife</span>
-            <span class="lang-zh">專注於學術研究、攝影與城市野生動物</span>
-        </p>
+        <div style="max-width: 840px; margin: 0 auto; padding: 0 20px;">
+            <p style="font-style: normal; font-size: 1.02rem; line-height: 1.85; opacity: 0.95; color: #f4f7f7; margin: 0;">
+                <span class="en">The city is far more alive than it seems. As an Environmental Management researcher and photographer, I document the neighbors sharing our urban spaces during fieldwork and daily walks—from neighborhood cats and dogs to native bees, wasps, and butterflies. This gallery serves both as my visual archive for practicing species identification and ecological observation, and as an invitation to notice the charm of Hong Kong's micro-ecology. Open to collaborations with conservation groups, community projects, and educators to promote urban biodiversity documentation through visual storytelling.</span>
+                <span class="lang-zh">城市其實比我們想像中更熱鬧。作為一名環境管理研究生與攝影師，我習慣在出田野與日常散步時，用鏡頭記下這些與我們共享空間的鄰居——從街角的社區貓狗，到花叢間穿梭的無墊蜂、土蜂與蝴蝶。這個相片庫既是我練習物種辨識與生態觀察的視覺檔案，也希望讓更多人看見香港微觀生態的可愛之處。歡迎生態保育機構、社區項目或教育單位交流合作，一同用影像推動城市生物多樣性紀錄。</span>
+            </p>
+        </div>
     </header>
 
     <nav id="main-nav">
@@ -244,7 +229,7 @@
 
         <div class="nav-item">
             <a href="gallery.html" class="nav-link {% if page.active_nav == 'photography' %}active{% endif %}">
-                <span class="en">My Camera & Gallery</span><span class="lang-zh">我的相機和相片集</span>
+                <span class="en">My Camera &amp; Gallery</span><span class="lang-zh">我的相機和相片集</span>
                 <i class="fa-solid fa-caret-down caret-toggle" onclick="toggleSub(event)"></i>
             </a>
             <div class="dropdown-menu">
