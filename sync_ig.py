@@ -62,7 +62,8 @@ NON_SPECIES_WORDS = {
     "bee", "bees", "wasp", "wasps", "butterfly", "butterflies", "cat", "dog",
     "june", "july", "august", "september", "october", "november", "december",
     "january", "february", "march", "april", "may", "camera", "lens", "megatoni",
-    "production", "scan", "develop", "print", "cyanotype", "blue", "print"
+    "production", "scan", "develop", "print", "cyanotype", "blue", "print",
+    "follow", "liked", "others", "start", "conversation", "comments"
 }
 
 def normalize_text(text):
@@ -71,31 +72,71 @@ def normalize_text(text):
         return ""
     return unicodedata.normalize("NFKC", text)
 
-def extract_species_name(caption):
-    """從 Bee & Wasp / Butterfly 貼文中自動辨識拉丁學名（二名法 Genus species）"""
+def extract_taxon_info(caption):
+    """
+    從 Bee & Wasp / Butterfly 貼文中自動辨識：
+    1. 中文俗名／屬名（例如：黃紋泥蜂、無墊蜂屬）
+    2. 拉丁學名二名法（例如：Sceliphron deforme）或 屬名 + sp.（例如：Amegilla sp.）
+    回傳 (zh_name, latin_genus_or_species, sp_suffix)
+    """
     if not caption:
-        return ""
+        return "", "", ""
 
-    # 1. 優先偵測內文中標準兩字拉丁學名（例如 Amegilla zonata、Papilio memnon、Apis cerana）
-    for match in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', caption):
-        genus, species = match.group(1), match.group(2)
-        if genus.lower() not in NON_SPECIES_WORDS and species.lower() not in NON_SPECIES_WORDS:
-            return f"{genus} {species}"
+    lines = [line.strip() for line in caption.splitlines() if line.strip() and not re.fullmatch(r'[\s.·•。]*', line)]
 
-    # 2. 其次偵測連寫的學名 Hashtag（例如 #Amegillazonata 或 #Papiliomemnon）
-    for tag_match in re.finditer(r'#([A-Za-z]{6,})', caption):
+    # 逐行檢查是否有「中文名稱 + 拉丁學名 / 屬名」的組合（例如：黃紋泥蜂 Sceliphron deforme 或 🔍 無墊蜂屬 Amegilla sp）
+    for line in lines:
+        if line.startswith('#') or line.startswith('📍'):
+            continue
+
+        # 情況 A：Genus + sp / sp. / spp / spp.（例如 Amegilla sp 或 無墊蜂屬 Amegilla sp.）
+        m_sp = re.search(r'(?:([\u4e00-\u9fff]{2,12})\s*)?(?<![#\w])([A-Z][a-z]{2,})\s+(spp?\.?)(?![\w])', line)
+        if m_sp:
+            zh = (m_sp.group(1) or "").strip()
+            genus = m_sp.group(2)
+            sp_raw = m_sp.group(3)
+            sp_suffix = sp_raw if sp_raw.endswith('.') else sp_raw + '.'
+            if genus.lower() not in NON_SPECIES_WORDS:
+                return zh, genus, sp_suffix
+
+        # 情況 B：標準二名法 Genus species（例如 黃紋泥蜂 Sceliphron deforme）
+        m_bin = re.search(r'(?:([\u4e00-\u9fff]{2,12})\s*)?(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', line)
+        if m_bin:
+            zh = (m_bin.group(1) or "").strip()
+            genus, species = m_bin.group(2), m_bin.group(3)
+            if genus.lower() not in NON_SPECIES_WORDS and species.lower() not in NON_SPECIES_WORDS:
+                return zh, f"{genus} {species}", ""
+
+        # 情況 C：中文屬名/俗名後只接單一拉丁屬名（例如 無墊蜂屬 Amegilla）
+        m_genus_only = re.search(r'([\u4e00-\u9fff]{2,12})\s+([A-Z][a-z]{2,})(?![\w])', line)
+        if m_genus_only:
+            zh = m_genus_only.group(1).strip()
+            genus = m_genus_only.group(2)
+            if genus.lower() not in NON_SPECIES_WORDS:
+                return zh, genus, "sp."
+
+    # 情況 D：從 Hashtag 補抓（例如 #Amegillazonata 或 #amegilla 搭配內文中文）
+    zh_fallback = ""
+    for line in lines:
+        m_zh = re.search(r'([\u4e00-\u9fff]{2,10}(?:蜂|蝶|屬))', line)
+        if m_zh and "香港" not in m_zh.group(1) and "攝影" not in m_zh.group(1) and "昆蟲" not in m_zh.group(1):
+            zh_fallback = m_zh.group(1)
+            break
+
+    for tag_match in re.finditer(r'#([A-Za-z]{5,})', caption):
         tag = tag_match.group(1)
         tag_low = tag.lower()
-        if tag_low.startswith("urbanwilder") or any(w in tag_low for w in ("kodak", "fuji", "canon", "sony", "nikon", "film", "macro", "photo", "butterfly", "wasps", "bees")):
+        if tag_low.startswith("urbanwilder") or any(w in tag_low for w in ("kodak", "fuji", "canon", "sony", "nikon", "film", "macro", "photo", "butterfly", "wasps", "bees", "insect", "wildlife", "hk")):
             continue
-        # 若為駝峰式大寫（如 AmegillaZonata）
         camel = re.match(r'^([A-Z][a-z]{2,})([A-Z][a-z]{2,})$', tag)
         if camel:
             g, s = camel.group(1), camel.group(2).lower()
             if g.lower() not in NON_SPECIES_WORDS and s not in NON_SPECIES_WORDS:
-                return f"{g} {s}"
+                return zh_fallback, f"{g} {s}", ""
+        if tag[0].isupper() and tag_low not in NON_SPECIES_WORDS:
+            return zh_fallback, tag, "sp."
 
-    return ""
+    return "", "", ""
 
 def format_caption_html(caption):
     """移除開頭佔位用的句點 '.'，並將 IG 裝飾分隔線轉換成乾淨的 HTML <hr>"""
@@ -837,7 +878,7 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-    # ====== 2. 處理 Gallery 區塊（包含所有 Film Photo + 蜂類與蝴蝶自動擷取學名） ======
+    # ====== 2. 處理 Gallery 區塊（包含所有 Film Photo + 蜂類與蝴蝶自動擷取中英文學名與屬名） ======
     gal_file = GALLERY_CONFIG["file_path"]
     all_gallery_posts = []
     if os.path.exists(gal_file):
@@ -873,14 +914,18 @@ def update_html():
                 short_title = extract_clean_title(norm_cap, loc)[:35]
                 alt_text = f"{cat_title} - {short_title}" if short_title else cat_title
 
-                # 為 Bee & Wasp 和 Butterfly 擷取學名
-                species_attr = ""
+                # 為 Bee & Wasp 和 Butterfly 擷取中文俗名 + 拉丁學名/屬名
+                taxon_attrs = ""
                 if cat_title in ("Bee & Wasp", "Butterfly"):
-                    sp_name = extract_species_name(norm_cap)
-                    if sp_name:
-                        species_attr = f' data-species="{html.escape(sp_name)}"'
+                    zh_name, latin_name, sp_suffix = extract_taxon_info(norm_cap)
+                    if latin_name:
+                        taxon_attrs = (
+                            f' data-species="{html.escape(latin_name)}"'
+                            f' data-sp-suffix="{html.escape(sp_suffix)}"'
+                            f' data-species-zh="{html.escape(zh_name)}"'
+                        )
 
-                gallery_sections_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item"{species_attr}>
+                gallery_sections_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item"{taxon_attrs}>
                                 <img src="{img_url}" alt="{html.escape(alt_text)}" loading="lazy">
                             </a>\n'''
 
