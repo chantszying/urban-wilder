@@ -35,18 +35,14 @@ FEED_CONFIGS = [
     }
 ]
 
-# Gallery 類別設定 (Film Photo 自動排除貓狗標籤，避免重複顯示)
+# Gallery 類別設定（Film Photo 保留所有底片照，包含貓狗底片照）
 GALLERY_CONFIG = {
     "file_path": "_includes/MyGallery.html",
     "start_tag": "<!-- IG_GALLERY_POSTS_START -->",
     "end_tag": "<!-- IG_GALLERY_POSTS_END -->",
     "cover_path": "Image/cover_gallery.jpg",
     "categories": [
-        {
-            "title": "Film Photo",
-            "hashtags": ["#urbanwilderfilm"],
-            "exclude_hashtags": ["#urbanwilderdog", "#urbanwilderdogs", "#urbanwildercat", "#urbanwildercats"]
-        },
+        {"title": "Film Photo", "hashtags": ["#urbanwilderfilm"]},
         {"title": "Cat & Dog", "hashtags": ["#urbanwilderdog", "#urbanwilderdogs", "#urbanwildercat", "#urbanwildercats"]},
         {"title": "Bee & Wasp", "hashtags": ["#urbanwilderwasps", "#urbanwilderbees"]},
         {"title": "Butterfly", "hashtags": ["#urbanwilderbutterfly"]}
@@ -56,11 +52,50 @@ GALLERY_CONFIG = {
 # 快取已查詢過的地點，避免重複發送請求
 COUNTRY_CACHE = {}
 
+# 非學名的常見英文片語／標籤過濾清單（避免誤判成拉丁學名）
+NON_SPECIES_WORDS = {
+    "urban", "wilder", "film", "photo", "photography", "canon", "nikon", "sony",
+    "kodak", "fuji", "fujifilm", "fujicolor", "ultramax", "portra", "gold",
+    "hong", "kong", "lingnan", "university", "tokyo", "japan", "taiwan", "nepal",
+    "korea", "seoul", "china", "huizhou", "yilan", "banqiao", "shikoku",
+    "field", "work", "nature", "wildlife", "macro", "insect", "insects",
+    "bee", "bees", "wasp", "wasps", "butterfly", "butterflies", "cat", "dog",
+    "june", "july", "august", "september", "october", "november", "december",
+    "january", "february", "march", "april", "may", "camera", "lens", "megatoni",
+    "production", "scan", "develop", "print", "cyanotype", "blue", "print"
+}
+
 def normalize_text(text):
     """將 Unicode 數學粗體/斜體字元轉換為標準英數字，利於 Google 建立索引"""
     if not text:
         return ""
     return unicodedata.normalize("NFKC", text)
+
+def extract_species_name(caption):
+    """從 Bee & Wasp / Butterfly 貼文中自動辨識拉丁學名（二名法 Genus species）"""
+    if not caption:
+        return ""
+
+    # 1. 優先偵測內文中標準兩字拉丁學名（例如 Amegilla zonata、Papilio memnon、Apis cerana）
+    for match in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', caption):
+        genus, species = match.group(1), match.group(2)
+        if genus.lower() not in NON_SPECIES_WORDS and species.lower() not in NON_SPECIES_WORDS:
+            return f"{genus} {species}"
+
+    # 2. 其次偵測連寫的學名 Hashtag（例如 #Amegillazonata 或 #Papiliomemnon）
+    for tag_match in re.finditer(r'#([A-Za-z]{6,})', caption):
+        tag = tag_match.group(1)
+        tag_low = tag.lower()
+        if tag_low.startswith("urbanwilder") or any(w in tag_low for w in ("kodak", "fuji", "canon", "sony", "nikon", "film", "macro", "photo", "butterfly", "wasps", "bees")):
+            continue
+        # 若為駝峰式大寫（如 AmegillaZonata）
+        camel = re.match(r'^([A-Z][a-z]{2,})([A-Z][a-z]{2,})$', tag)
+        if camel:
+            g, s = camel.group(1), camel.group(2).lower()
+            if g.lower() not in NON_SPECIES_WORDS and s not in NON_SPECIES_WORDS:
+                return f"{g} {s}"
+
+    return ""
 
 def format_caption_html(caption):
     """移除開頭佔位用的句點 '.'，並將 IG 裝飾分隔線轉換成乾淨的 HTML <hr>"""
@@ -802,7 +837,7 @@ def update_html():
         else:
             print(f"❌ 錯誤：在 {file_path} 中找不到 {start_tag}")
 
-    # ====== 2. 處理 Gallery 區塊（並排散落相片組 + 四散手寫線條指示 + 排除貓狗重複照） ======
+    # ====== 2. 處理 Gallery 區塊（包含所有 Film Photo + 蜂類與蝴蝶自動擷取學名） ======
     gal_file = GALLERY_CONFIG["file_path"]
     all_gallery_posts = []
     if os.path.exists(gal_file):
@@ -810,52 +845,19 @@ def update_html():
             gal_data = f.read()
 
         gallery_sections_html = ""
-        clusters_html = ""
-
-        for cat_idx, cat in enumerate(GALLERY_CONFIG["categories"], start=1):
+        for cat in GALLERY_CONFIG["categories"]:
             cat_title = cat["title"]
             cat_hashtags = [t.lower() for t in cat["hashtags"]]
-            exclude_hashtags = [t.lower() for t in cat.get("exclude_hashtags", [])]
 
-            cat_posts = []
-            for p in posts:
-                cap_lower = (p.get('caption') or '').lower()
-                if any(tag in cap_lower for tag in cat_hashtags) and not any(ex in cap_lower for ex in exclude_hashtags):
-                    cat_posts.append(p)
+            cat_posts = [
+                p for p in posts
+                if any(tag in (p.get('caption') or '').lower() for tag in cat_hashtags)
+            ]
 
             if not cat_posts:
                 continue
 
             all_gallery_posts.extend(cat_posts)
-
-            # 挑出該類別最多讚數的前 3 張照片（並排錯落貼出，每張都完整看得到）
-            sorted_cat_posts = sorted(cat_posts, key=lambda x: x.get('like_count') or 0, reverse=True)
-            top_imgs = []
-            for p in sorted_cat_posts:
-                img_u = get_first_image_url(p)
-                if img_u and img_u not in top_imgs:
-                    top_imgs.append(img_u)
-                if len(top_imgs) >= 3:
-                    break
-
-            if top_imgs:
-                photos_row_html = ""
-                for p_idx, img_u in enumerate(top_imgs, start=1):
-                    photos_row_html += f'''                                <div class="scrap-photo p-{p_idx}">
-                                    <img src="{img_u}" alt="{html.escape(cat_title)} {p_idx}" loading="lazy">
-                                </div>\n'''
-
-                clusters_html += f'''                        <div class="collage-cluster pos-{cat_idx}" data-target-category="{html.escape(cat_title)}" onclick="filterGalleryCategory(this.dataset.targetCategory)">
-                            <div class="cluster-photos-row">
-{photos_row_html}                            </div>
-                            <div class="cluster-tag">
-                                <span class="cluster-tag-label">{html.escape(cat_title)}</span>
-                                <svg class="handwritten-line" viewBox="0 0 60 30">
-                                    <path d="M2 8 C 22 6, 38 14, 56 26" />
-                                </svg>
-                            </div>
-                        </div>\n'''
-
             gallery_sections_html += f'                    <div class="gallery-category" data-category="{html.escape(cat_title)}" style="display: none;">\n'
             gallery_sections_html += f'                        <h3>{cat_title}</h3>\n'
             gallery_sections_html += f'                        <div class="gallery-carousel">\n'
@@ -871,30 +873,26 @@ def update_html():
                 short_title = extract_clean_title(norm_cap, loc)[:35]
                 alt_text = f"{cat_title} - {short_title}" if short_title else cat_title
 
-                gallery_sections_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item">
+                # 為 Bee & Wasp 和 Butterfly 擷取學名
+                species_attr = ""
+                if cat_title in ("Bee & Wasp", "Butterfly"):
+                    sp_name = extract_species_name(norm_cap)
+                    if sp_name:
+                        species_attr = f' data-species="{html.escape(sp_name)}"'
+
+                gallery_sections_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item"{species_attr}>
                                 <img src="{img_url}" alt="{html.escape(alt_text)}" loading="lazy">
                             </a>\n'''
 
             gallery_sections_html += '                        </div>\n'
-            gallery_sections_html += '                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>\n'
             gallery_sections_html += '                    </div>\n'
-
-        collage_html = f'''                    <div class="gallery-collage-stage" id="gallery-collage-stage">
-                        <p class="collage-header-note">
-                            <span>Click any collection to explore more ✦</span>
-                        </p>
-                        <div class="gallery-collage-canvas">
-{clusters_html}                        </div>
-                    </div>\n'''
-
-        gallery_html = collage_html + gallery_sections_html
 
         if GALLERY_CONFIG.get("cover_path"):
             save_top_liked_cover(all_gallery_posts, GALLERY_CONFIG["cover_path"])
 
         pattern_gal = rf'({re.escape(GALLERY_CONFIG["start_tag"])})(.*?)({re.escape(GALLERY_CONFIG["end_tag"])})'
         if re.search(pattern_gal, gal_data, flags=re.DOTALL):
-            gal_data = re.sub(pattern_gal, rf'\1\n{gallery_html}\n\3', gal_data, flags=re.DOTALL)
+            gal_data = re.sub(pattern_gal, rf'\1\n{gallery_sections_html}\n\3', gal_data, flags=re.DOTALL)
             with open(gal_file, 'w', encoding='utf-8') as f:
                 f.write(gal_data)
             print(f"✅ 已更新 {gal_file}")
