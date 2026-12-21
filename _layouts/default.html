@@ -211,6 +211,19 @@
             .custom-scrollbar-track { display: block !important; margin-bottom: 10px; }
         }
     </style>
+    <link id="dynamic-favicon" rel="icon" href="Image/stickers/sticker1.png">
+<script>
+  (function () {
+    const stickers = [
+      "Image/stickers/sticker1.png",
+      "Image/stickers/sticker2.png",
+      "Image/stickers/sticker3.png"
+    ];
+    const pick = stickers[Math.floor(Math.random() * stickers.length)];
+    const link = document.getElementById("dynamic-favicon");
+    if (link) link.href = pick + "?v=" + Date.now();
+  })();
+</script>
 </head>
 <body class="lang-en standalone-page">
 
