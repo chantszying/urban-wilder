@@ -967,6 +967,7 @@ def update_html():
                 if not img_url:
                     continue
 
+                likes = post.get('like_count') or 0
                 norm_cap = normalize_text(post.get('caption') or '')
                 loc = extract_location(norm_cap)
                 short_title = extract_clean_title(norm_cap, loc)[:35]
@@ -983,7 +984,7 @@ def update_html():
                             f' data-species-zh="{html.escape(zh_name)}"'
                         )
 
-                gallery_sections_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item"{taxon_attrs}>
+                gallery_sections_html += f'''                            <a href="{permalink}" target="_blank" class="gallery-item" data-likes="{likes}"{taxon_attrs}>
                                 <img src="{img_url}" alt="{html.escape(alt_text)}" loading="lazy">
                             </a>\n'''
 
