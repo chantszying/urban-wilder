@@ -32,7 +32,6 @@
         body.lang-en .lang-zh { display: none !important; }
         body.lang-zh .en { display: none !important; }
 
-        /* 讓原本單頁式的區塊在獨立分頁中直接顯示 */
         .standalone-page .page-section,
         .standalone-page .sub-tab-content { display: block !important; }
 
@@ -61,6 +60,24 @@
             margin: 0 auto;
             line-height: 1.8;
             text-align: center;
+        }
+
+        /* Gallery 分頁背景橫幅（沿用原本 _layouts/default.html 的背景網址） */
+        .gallery-hero-banner {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('https://cdn.assets.lomography.com/64/61fb86fda82bde7c2d4272ea38d9fd973007b7/1216x1221x1.jpg?auth=973c4a406e72c3047187e4d5cc3a6559299dce83124c61c214714ae19c2f7cdb');
+            background-size: cover;
+            background-position: center 30%;
+            padding: 65px 24px;
+            border-radius: 10px;
+            margin-bottom: 35px;
+        }
+        .gallery-hero-banner h2 {
+            color: #ffffff !important;
+            text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.85);
+        }
+        .gallery-hero-banner .page-intro-text {
+            color: #f4f7f7 !important;
+            text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.85);
         }
 
         #lang-toggle-btn {
@@ -211,19 +228,6 @@
             .custom-scrollbar-track { display: block !important; margin-bottom: 10px; }
         }
     </style>
-    <link id="dynamic-favicon" rel="icon" href="Image/stickers/sticker1.png">
-<script>
-  (function () {
-    const stickers = [
-      "Image/stickers/sticker1.png",
-      "Image/stickers/sticker2.png",
-      "Image/stickers/sticker3.png"
-    ];
-    const pick = stickers[Math.floor(Math.random() * stickers.length)];
-    const link = document.getElementById("dynamic-favicon");
-    if (link) link.href = pick + "?v=" + Date.now();
-  })();
-</script>
 </head>
 <body class="lang-en standalone-page">
 
@@ -266,8 +270,8 @@
 
     <footer>
         <div style="margin-bottom: 8px;">
-            <span class="en">Connect: <a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · </span>
-            <span class="lang-zh">聯絡方式：<a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · </span>
+            <span class="en">Connect: <a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · <a href="cv.html">Academic Profile (CV)</a></span>
+            <span class="lang-zh">聯絡方式：<a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · <a href="cv.html">學術履歷 (CV)</a></span>
         </div>
         <div>
             <span class="en">Designed &amp; curated by Chan Tsz Ying · 2026</span>
@@ -295,7 +299,6 @@
             if (item) item.classList.toggle('expanded');
         }
 
-        // 語言切換（跨頁記憶）
         let currentLang = localStorage.getItem('urban_wilder_lang') || 'en';
         function applyLanguage(lang) {
             document.body.classList.remove('lang-en', 'lang-zh');
