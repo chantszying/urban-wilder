@@ -950,6 +950,11 @@ def update_html():
             cat_posts = [
                 p for p in posts
                 if any(tag in (p.get('caption') or '').lower() for tag in cat_hashtags)
+                cat_posts = sorted(
+    [p for p in posts if any(tag in (p.get('caption') or '').lower() for tag in cat_hashtags)],
+    key=lambda x: x.get('like_count') or 0,
+    reverse=True
+)
             ]
 
             if not cat_posts:
