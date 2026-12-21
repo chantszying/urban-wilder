@@ -7,7 +7,6 @@ header, nav {
     display: none !important;
 }
 
-/* 移到 Hero 右上角的中英文切換按鈕 */
 /* 移到 Hero 右上角的中英文切換按鈕（鎖定顏色防止 focus 變全白） */
 .hero-zine #lang-toggle-btn,
 .hero-zine #lang-toggle-btn:hover,
@@ -224,7 +223,7 @@ header, nav {
         linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat,
         radial-gradient(4px at 4px 4px, #0000 94%, #000) -4px -4px / 12px 12px repeat;
 }
-    .slide-mount:hover {
+.slide-mount:hover {
     transform: translateY(-6px) rotate(-0.8deg);
 }
 
@@ -305,7 +304,7 @@ header, nav {
     border-radius: 10px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cfilter id='cotton'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.065' numOctaves='5' stitchTiles='stitch' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='0.85'%3E%3CfeDistantLight azimuth='45' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cotton)'/%3E%3C/svg%3E");
     mix-blend-mode: multiply;
-    opacity: 0.75; /* 👈 可微調棉花紙紋理深淺 */
+    opacity: 0.75;
     pointer-events: none;
     z-index: 2;
 }
@@ -523,7 +522,7 @@ header, nav {
     </div>
 </section>
 
-<!-- ─── 區塊 2：藍曬 × 鋸齒邊緣 135 幻燈片分頁導覽 ─── -->
+<!-- ─── 區塊 2：藍曬 × 鋸齒邊緣 135 幻燈片分頁導覽（直接引用 IG 最高讚數貼文圖片網址） ─── -->
 <section class="slide-section">
     <div class="slide-section-title">
         <span class="en">35mm Cyanotype Index · Select a Slide</span>
@@ -535,7 +534,7 @@ header, nav {
         <a href="travel.html" class="slide-mount">
             <div class="slide-header"><span>KODACHROME 135</span><span>01A</span></div>
             <div class="slide-window">
-                <img src="Image/cover_travel.jpg" onerror="this.src='Image/Profile.jpeg'" alt="Travel Blog">
+                <img id="home-cover-travel" src="Image/Profile.jpeg" onerror="this.src='Image/Profile.jpeg'" alt="Travel Blog">
             </div>
             <div class="slide-info-title">
                 <span><span class="en">Travel Blog</span><span class="lang-zh">旅遊日誌</span></span>
@@ -551,7 +550,7 @@ header, nav {
         <a href="project.html" class="slide-mount">
             <div class="slide-header"><span>CYANOTYPE LAB</span><span>02A</span></div>
             <div class="slide-window">
-                <img src="Image/cover_project.jpg" onerror="this.src='Image/Profile.jpeg'" alt="Projects">
+                <img id="home-cover-project" src="Image/Profile.jpeg" onerror="this.src='Image/Profile.jpeg'" alt="Projects">
             </div>
             <div class="slide-info-title">
                 <span><span class="en">Projects</span><span class="lang-zh">小小企劃</span></span>
@@ -567,7 +566,7 @@ header, nav {
         <a href="gallery.html" class="slide-mount">
             <div class="slide-header"><span>URBAN WILDLIFE</span><span>03A</span></div>
             <div class="slide-window">
-                <img src="Image/cover_gallery.jpg" onerror="this.src='Image/Profile.jpeg'" alt="My Gallery">
+                <img id="home-cover-gallery" src="Image/Profile.jpeg" onerror="this.src='Image/Profile.jpeg'" alt="My Gallery">
             </div>
             <div class="slide-info-title">
                 <span><span class="en">My Gallery</span><span class="lang-zh">相片集</span></span>
