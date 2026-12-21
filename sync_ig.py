@@ -899,11 +899,6 @@ def update_html():
             generated_html = f'''
             <div class="travel-editorial-wrapper">
                 <div id="travel-grid-view">
-                    <h2 class="travel-main-title">Welcome to the Blog</h2>
-                    <div class="blog-intro-text">
-                        <p class="en">To me, travel is more than collecting landscapes—it is an immersive field observation of local culture and environment. I enjoy slowing down in different corners of a city and immersing myself in everyday life to document how locals relate to faith, life and death, animals, and nature. Each entry pairs analog snapshots with on-the-ground field notes, hoping to offer readers a deeper cultural and ecological perspective beyond typical sightseeing. Open to collaborations with travel and culture media, documentary projects, or editorial columns.</p>
-                        <p class="lang-zh">對我而言，旅行不只是收集風景，更是一場走進異地文化與環境脈絡的田野觀察。我喜歡在不同的城市角落和當地的日常裡放慢腳步，記錄當地人如何看待信仰、生死、動物與自然環境。每篇日誌都結合了底片隨拍與實地見聞筆記，希望為讀者帶來比打卡更深一層的文化與生態視角。歡迎旅遊文化媒體、人文紀實企劃或故事專欄邀約交流。</p>
-                    </div>
                     <div class="travel-country-grid">
                         {"".join(country_cards)}
                     </div>
