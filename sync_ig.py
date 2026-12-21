@@ -75,51 +75,60 @@ def normalize_text(text):
 def extract_taxon_info(caption):
     """
     從 Bee & Wasp / Butterfly 貼文中自動辨識：
-    1. 中文俗名／屬名（例如：黃紋泥蜂、無墊蜂屬）
-    2. 拉丁學名二名法（例如：Sceliphron deforme）或 屬名 + sp.（例如：Amegilla sp.）
-    回傳 (zh_name, latin_genus_or_species, sp_suffix)
+    1. 同一行內的中文俗名／屬名（即使中間夾了英文俗名或括號，如 '東方蜜蜂 Eastern Honey Bees(Apis cerana)' 或 '🔍 無墊蜂屬 Amegilla sp'）
+    2. 同一行內的拉丁學名二名法（斜體）或 屬名 + sp.（屬名斜體、sp. 正體）
+    3. 若該行只有英文俗名（如 '統帥青鳳蝶 Tailed jay'），則回傳英文俗名（正體）
+    回傳 (zh_name, latin_name, plain_suffix)
     """
     if not caption:
         return "", "", ""
 
     lines = [line.strip() for line in caption.splitlines() if line.strip() and not re.fullmatch(r'[\s.·•。]*', line)]
 
-    # 逐行檢查是否有「中文名稱 + 拉丁學名 / 屬名」的組合（例如：黃紋泥蜂 Sceliphron deforme 或 🔍 無墊蜂屬 Amegilla sp）
     for line in lines:
         if line.startswith('#') or line.startswith('📍'):
             continue
 
-        # 情況 A：Genus + sp / sp. / spp / spp.（例如 Amegilla sp 或 無墊蜂屬 Amegilla sp.）
-        m_sp = re.search(r'(?:([\u4e00-\u9fff]{2,12})\s*)?(?<![#\w])([A-Z][a-z]{2,})\s+(spp?\.?)(?![\w])', line)
+        # 擷取該行中的中文名稱（排除地點或無關標籤字眼）
+        zh_name = ""
+        m_zh = re.search(r'([\u4e00-\u9fff]{2,12})', line)
+        if m_zh and all(k not in m_zh.group(1) for k in ("香港", "攝影", "昆蟲", "路邊", "公園")):
+            zh_name = m_zh.group(1).strip()
+
+        # 情況 A：該行包含 Genus + sp / sp. / spp.（例如：無墊蜂屬 Amegilla sp）
+        m_sp = re.search(r'(?<![#\w])([A-Z][a-z]{2,})\s+(spp?\.?)(?![\w])', line)
         if m_sp:
-            zh = (m_sp.group(1) or "").strip()
-            genus = m_sp.group(2)
-            sp_raw = m_sp.group(3)
+            genus = m_sp.group(1)
+            sp_raw = m_sp.group(2)
             sp_suffix = sp_raw if sp_raw.endswith('.') else sp_raw + '.'
             if genus.lower() not in NON_SPECIES_WORDS:
-                return zh, genus, sp_suffix
+                return zh_name, genus, sp_suffix
 
-        # 情況 B：標準二名法 Genus species（例如 黃紋泥蜂 Sceliphron deforme）
-        m_bin = re.search(r'(?:([\u4e00-\u9fff]{2,12})\s*)?(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', line)
-        if m_bin:
-            zh = (m_bin.group(1) or "").strip()
-            genus, species = m_bin.group(2), m_bin.group(3)
-            if genus.lower() not in NON_SPECIES_WORDS and species.lower() not in NON_SPECIES_WORDS:
-                return zh, f"{genus} {species}", ""
+        # 情況 B：該行包含標準二名法（例如：東方蜜蜂 Eastern Honey Bees(Apis cerana) 或 寬帶青鳳蝶 (Graphium cloanthus)）
+        for m_bin in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', line):
+            genus, second_word = m_bin.group(1), m_bin.group(2)
+            if genus.lower() not in NON_SPECIES_WORDS and second_word.lower() not in NON_SPECIES_WORDS:
+                if is_likely_latin_epithet(second_word):
+                    return zh_name, f"{genus} {second_word}", ""
 
-        # 情況 C：中文屬名/俗名後只接單一拉丁屬名（例如 無墊蜂屬 Amegilla）
-        m_genus_only = re.search(r'([\u4e00-\u9fff]{2,12})\s+([A-Z][a-z]{2,})(?![\w])', line)
-        if m_genus_only:
-            zh = m_genus_only.group(1).strip()
-            genus = m_genus_only.group(2)
-            if genus.lower() not in NON_SPECIES_WORDS:
-                return zh, genus, "sp."
+        # 情況 C：該行沒有拉丁學名，但有「中文名 + 英文俗名」（例如：統帥青鳳蝶 Tailed jay）
+        for m_en in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', line):
+            w1, w2 = m_en.group(1), m_en.group(2)
+            if w1.lower() not in NON_SPECIES_WORDS and w2.lower() not in NON_SPECIES_WORDS:
+                return zh_name, "", f"{w1} {w2}"
 
-    # 情況 D：從 Hashtag 補抓（例如 #Amegillazonata 或 #amegilla 搭配內文中文）
+        # 情況 D：有中文屬名/俗名，且該行帶有單一拉丁屬名（例如：無墊蜂屬 Amegilla）
+        if zh_name:
+            for m_g in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})(?![\w])', line):
+                genus = m_g.group(1)
+                if genus.lower() not in NON_SPECIES_WORDS:
+                    return zh_name, genus, "sp."
+
+    # 情況 E：從 Hashtag 補抓
     zh_fallback = ""
     for line in lines:
         m_zh = re.search(r'([\u4e00-\u9fff]{2,10}(?:蜂|蝶|屬))', line)
-        if m_zh and "香港" not in m_zh.group(1) and "攝影" not in m_zh.group(1) and "昆蟲" not in m_zh.group(1):
+        if m_zh and all(k not in m_zh.group(1) for k in ("香港", "攝影", "昆蟲")):
             zh_fallback = m_zh.group(1)
             break
 
@@ -132,12 +141,14 @@ def extract_taxon_info(caption):
         if camel:
             g, s = camel.group(1), camel.group(2).lower()
             if g.lower() not in NON_SPECIES_WORDS and s not in NON_SPECIES_WORDS:
-                return zh_fallback, f"{g} {s}", ""
+                if is_likely_latin_epithet(s):
+                    return zh_fallback, f"{g} {s}", ""
+                return zh_fallback, "", f"{g} {s}"
         if tag[0].isupper() and tag_low not in NON_SPECIES_WORDS:
             return zh_fallback, tag, "sp."
 
     return "", "", ""
-
+    
 def format_caption_html(caption):
     """移除開頭佔位用的句點 '.'，並將 IG 裝飾分隔線轉換成乾淨的 HTML <hr>"""
     if not caption:
