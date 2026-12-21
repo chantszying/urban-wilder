@@ -1,293 +1,135 @@
 {% include MinimalNav.html %}
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-/* ═══ 相片集頂部分類切換頁籤（Tabs） ═══ */
+/* ═══ 雜誌風格極簡橫向分類揀選欄 ═══ */
 .gallery-tabs-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
-    margin: 10px auto 32px;
-    padding: 0 12px;
+    align-items: center;
+    gap: 12px 26px;
+    max-width: 1080px;
+    margin: 14px auto 34px;
+    padding: 0 16px 14px;
+    border-bottom: 1px solid #eceae4;
 }
 
 .gallery-tab-btn {
-    padding: 7px 18px;
-    border-radius: 999px;
-    border: 1.5px solid #2e5947;
-    background: #f6f7f3;
-    color: #2e5947;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 6px 2px;
     font-family: 'Space Mono', monospace;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7c827e;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    transition: color 0.2s ease, border-color 0.2s ease;
 }
 .gallery-tab-btn:hover {
-    background: #e3ebe6;
-    transform: translateY(-2px);
+    color: #1c1c1c;
 }
 .gallery-tab-btn.active {
-    background: #2e5947;
-    color: #ffffff;
+    color: #c28e3a;
+    border-bottom-color: #c28e3a;
 }
 
-/* ═══ ALL 分頁：剪貼簿散落拼貼總覽（每張完整可見＋四散手寫指示） ═══ */
-.gallery-collage-stage {
-    max-width: 1060px;
+/* 隱藏原本的手帳拼貼與橫向滑動輪播，統一由下方瀑布流接管 */
+#gallery-collage-stage,
+.gallery-category {
+    display: none !important;
+}
+
+/* ═══ 4 欄交錯瀑布流（Masonry Grid，保留每張照片原始長寬比例） ═══ */
+.gallery-masonry-grid {
+    column-count: 4;
+    column-gap: 14px;
+    max-width: 1120px;
     margin: 0 auto 48px;
-    padding: 36px 28px 54px;
-    background-color: #faf9f5;
-    background-image: radial-gradient(rgba(46, 89, 71, 0.11) 1px, transparent 1px);
-    background-size: 20px 20px;
-    border-radius: 18px;
-    border: 1px solid #e6e3d8;
-    box-shadow: 0 8px 26px rgba(23, 59, 60, 0.05);
+    padding: 0 12px;
 }
 
-.collage-header-note {
-    text-align: center;
-    font-family: 'Caveat', cursive;
-    font-size: 1.85rem;
-    color: #243b36;
-    margin: 0 0 32px;
-    letter-spacing: 0.03em;
-}
-.collage-header-note span {
-    display: inline-block;
-    border-bottom: 2px dashed rgba(46, 89, 71, 0.4);
-    padding-bottom: 2px;
-}
-
-/* 自由拼貼畫布：電腦 12 欄錯落定位，讓 4 組照片與指示分散在四面八方 */
-.gallery-collage-canvas {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 44px 24px;
-    max-width: 960px;
-    margin: 0 auto;
-    align-items: center;
-}
-
-.collage-cluster {
-    position: relative;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-}
-
-/* ── 4 個類別各自的散落位置與指示方向 ── */
-/* 第 1 組（Film Photo）：左上，手寫指示在「左上方」延伸 */
-.collage-cluster.pos-1 {
-    grid-column: 1 / span 6;
-    align-items: flex-start;
-    transform: translateY(-8px);
-}
-.collage-cluster.pos-1 .cluster-tag {
-    order: -1;
-    margin-bottom: 8px;
-    margin-left: 12px;
-    transform: rotate(-3deg);
-}
-
-/* 第 2 組（Cat & Dog）：右上，手寫指示在「右上方」延伸 */
-.collage-cluster.pos-2 {
-    grid-column: 7 / span 6;
-    align-items: flex-end;
-    transform: translateY(26px);
-}
-.collage-cluster.pos-2 .cluster-tag {
-    order: -1;
-    margin-bottom: 8px;
-    margin-right: 16px;
-    transform: rotate(2.5deg);
-}
-.collage-cluster.pos-2 .handwritten-line {
-    transform: scaleX(-1);
-}
-
-/* 第 3 組（Bee & Wasp）：左下，手寫指示在「左下方」延伸 */
-.collage-cluster.pos-3 {
-    grid-column: 2 / span 5;
-    align-items: flex-start;
-    transform: translateY(10px);
-}
-.collage-cluster.pos-3 .cluster-tag {
-    margin-top: 8px;
-    margin-left: 18px;
-    transform: rotate(2deg);
-}
-.collage-cluster.pos-3 .handwritten-line {
-    transform: scaleY(-1);
-}
-
-/* 第 4 組（Butterfly）：右下，手寫指示在「右下方」延伸 */
-.collage-cluster.pos-4 {
-    grid-column: 7 / span 6;
-    align-items: flex-end;
-    transform: translateY(-10px);
-}
-.collage-cluster.pos-4 .cluster-tag {
-    margin-top: 8px;
-    margin-right: 14px;
-    transform: rotate(-2.5deg);
-}
-.collage-cluster.pos-4 .handwritten-line {
-    transform: scale(-1, -1);
-}
-
-/* ── 每組內的 3 張照片：並排錯落、互不重疊遮擋，每張都完整可見 ── */
-.cluster-photos-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-}
-
-.scrap-photo {
-    background: #ffffff;
-    padding: 5px 5px 12px;
-    box-sizing: border-box;
-    border-radius: 2px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.13);
-    border: 1px solid rgba(0, 0, 0, 0.07);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-    flex: 1 1 0;
-    min-width: 0;
-}
-.scrap-photo img {
-    width: 100%;
-    object-fit: cover;
+.masonry-photo-card {
+    break-inside: avoid;
+    margin-bottom: 14px;
     display: block;
-}
-
-/* 讓同一組內的三張照片有高高低低、不同比例與微微傾斜的剪貼感 */
-.scrap-photo.p-1 {
-    transform: rotate(-2.5deg) translateY(-6px);
-}
-.scrap-photo.p-1 img {
-    aspect-ratio: 3 / 4;
-}
-
-.scrap-photo.p-2 {
-    transform: rotate(1.8deg) translateY(8px);
-}
-.scrap-photo.p-2 img {
-    aspect-ratio: 1 / 1;
-}
-
-.scrap-photo.p-3 {
-    transform: rotate(-1.5deg) translateY(-4px);
-}
-.scrap-photo.p-3 img {
-    aspect-ratio: 4 / 3;
-}
-
-.collage-cluster:hover .scrap-photo {
-    box-shadow: 0 10px 22px rgba(23, 59, 60, 0.2);
-}
-.collage-cluster:hover .scrap-photo.p-1 { transform: rotate(-1deg) translateY(-10px) scale(1.03); }
-.collage-cluster:hover .scrap-photo.p-2 { transform: rotate(0.5deg) translateY(4px) scale(1.03); }
-.collage-cluster:hover .scrap-photo.p-3 { transform: rotate(0deg) translateY(-8px) scale(1.03); }
-
-/* ── 手寫類別名稱 + 無箭頭手繪指示線 ── */
-.cluster-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: 'Caveat', cursive;
-    font-size: 1.65rem;
-    font-weight: 700;
-    color: #1f3b64;
-    line-height: 1;
-    transition: color 0.2s ease;
-}
-.collage-cluster:hover .cluster-tag {
-    color: #2e5947;
-}
-.cluster-tag-label {
-    border-bottom: 1.6px solid currentColor;
-    padding: 0 4px 2px;
-}
-.handwritten-line {
-    width: 54px;
-    height: 26px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    flex-shrink: 0;
-}
-
-/* ═══ 單一分類橫向滑動軌道與可拖曳進度杆 ═══ */
-.gallery-progress-track {
-    width: 100%;
-    max-width: 380px;
-    height: 8px;
-    background: #e1e6e4;
-    border-radius: 999px;
-    margin: 16px auto 10px;
-    overflow: hidden;
     position: relative;
-    cursor: pointer;
-    touch-action: none;
-    user-select: none;
-    transition: height 0.15s ease, background-color 0.15s ease;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #f2f2ef;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.gallery-progress-track:hover,
-.gallery-progress-track.dragging {
-    height: 10px;
-    background: #d3dcd9;
-}
-
-.gallery-progress-bar {
-    height: 100%;
-    width: 28%;
-    background: #2e5947;
-    border-radius: 999px;
-    cursor: grab;
-    transition: background-color 0.15s ease;
-}
-.gallery-progress-track.dragging .gallery-progress-bar {
-    cursor: grabbing;
-    background: #1f3f32;
+.masonry-photo-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
 
-/* 手機版響應式：單欄錯落，保留左右交錯手寫指示 */
-@media (max-width: 768px) {
-    .gallery-collage-stage {
-        padding: 22px 14px 36px;
+.masonry-photo-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.4s ease;
+}
+.masonry-photo-card:hover img {
+    transform: scale(1.03);
+}
+
+/* 滑鼠懸停時右下角浮現極簡分類小標籤 */
+.masonry-cat-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(24, 34, 30, 0.72);
+    color: #ffffff;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+.masonry-photo-card:hover .masonry-cat-badge {
+    opacity: 1;
+}
+
+@media (max-width: 960px) {
+    .gallery-masonry-grid {
+        column-count: 3;
+        column-gap: 12px;
     }
-    .collage-header-note {
-        font-size: 1.5rem;
+    .masonry-photo-card {
+        margin-bottom: 12px;
+    }
+}
+
+@media (max-width: 640px) {
+    .gallery-tabs-bar {
+        gap: 8px 16px;
         margin-bottom: 24px;
     }
-    .gallery-collage-canvas {
-        grid-template-columns: 1fr;
-        gap: 34px;
+    .gallery-tab-btn {
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
     }
-    .collage-cluster.pos-1,
-    .collage-cluster.pos-2,
-    .collage-cluster.pos-3,
-    .collage-cluster.pos-4 {
-        grid-column: 1 / -1;
-        transform: none;
+    .gallery-masonry-grid {
+        column-count: 2;
+        column-gap: 10px;
+        padding: 0 6px;
     }
-    .cluster-photos-row {
-        gap: 7px;
-    }
-    .scrap-photo {
-        padding: 4px 4px 9px;
-    }
-    .cluster-tag {
-        font-size: 1.45rem;
+    .masonry-photo-card {
+        margin-bottom: 10px;
     }
 }
 </style>
 
-<!-- 分類切換頁籤 -->
+<!-- 頂部極簡分類揀選欄 -->
 <div class="gallery-tabs-bar" id="gallery-tabs-bar">
     <button class="gallery-tab-btn active" data-tab="all" onclick="filterGalleryCategory('all', this)">All</button>
     <button class="gallery-tab-btn" data-tab="Film Photo" onclick="filterGalleryCategory('Film Photo', this)">Film Photo</button>
@@ -296,553 +138,69 @@
     <button class="gallery-tab-btn" data-tab="Butterfly" onclick="filterGalleryCategory('Butterfly', this)">Butterfly</button>
 </div>
 
-<!-- IG_GALLERY_POSTS_START -->
-                    <div class="gallery-collage-stage" id="gallery-collage-stage">
-                        <p class="collage-header-note">
-                            <span>Click any collection to explore more ✦</span>
-                        </p>
-                        <div class="gallery-collage-canvas">
-                        <div class="collage-cluster pos-1" data-target-category="Film Photo" onclick="filterGalleryCategory(this.dataset.targetCategory)">
-                            <div class="cluster-photos-row">
-                                <div class="scrap-photo p-1">
-                                    <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/825324229_17962826664197794_2111936238227822187_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=5JzYFChWDX0Q7kNvwFB9l67&_nc_oc=AdrP1JUgwinXxog0IVcar2icwukX29GmJF7fAPmTtHx2-pr0F5cLRQHJbdZKH-Oee8U&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX3MNpW3sxJD1iTtxQ1GSRkvOBy7oADJL99DnsQBLU2-g&oe=6B2E7F42" alt="Film Photo 1" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-2">
-                                    <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/710374020_17944931361197794_2909210991505315679_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0FnOFcg1OCcQ7kNvwHIlIYQ&_nc_oc=AdrW5bjN90G4Aiv0LiokSceuys3oG85HyUOAZf0zlFVWEPV1DTcnTrXM-ojPYJAV-qQ&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVD9068NVt4bGSSxubm4RkMx9GgO1woi3qiuleUqRbw_A&oe=6B2E5E79" alt="Film Photo 2" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-3">
-                                    <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/778291221_17957670570197794_711435227943456541_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=r_PGOzGcyqgQ7kNvwFUoOYg&_nc_oc=AdrPC0V4V3YoAcAaEe9f28_FK_0zQ2zUBFl6yaDQKnkujQpNkhvgnawlySEGMqFDezg&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWUjM2tlvHz2BsMZa3KjMRaLKpxJVyrxDzN3h5hbuYbdQ&oe=6B2E8079" alt="Film Photo 3" loading="lazy">
-                                </div>
-                            </div>
-                            <div class="cluster-tag">
-                                <span class="cluster-tag-label">Film Photo</span>
-                                <svg class="handwritten-line" viewBox="0 0 60 30">
-                                    <path d="M2 8 C 22 6, 38 14, 56 26" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="collage-cluster pos-2" data-target-category="Cat &amp; Dog" onclick="filterGalleryCategory(this.dataset.targetCategory)">
-                            <div class="cluster-photos-row">
-                                <div class="scrap-photo p-1">
-                                    <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/631783385_17929196946197794_94021617659026886_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=eo_HiQ-wINkQ7kNvwGJFwAC&_nc_oc=Ado1SMyKQY_eU-PtGY5VbyH7vIm8G90IAKliGopJJ_mx9noRCvZdz2O-Skkhu9bhqIk&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVKjCe_gmCrOpNgWeN63ocLUMDlWbxV6w5Y9ZJXhQjnDg&oe=6B2E6E56" alt="Cat &amp; Dog 1" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-2">
-                                    <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/639871162_17931285798197794_8604111165851378040_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=4vaArLK8x2gQ7kNvwHFrBsg&_nc_oc=AdrZcgmD455ATsGPGjX3r3ekUZUr_FvbLDA8HNrqe7yEAtAebaZJvZ0oJRaBs04I1Uk&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX5IsFI7tPPmwogZsyropej35OGOCGwzbCRoLYZYJ_93g&oe=6B2E89CD" alt="Cat &amp; Dog 2" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-3">
-                                    <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/825326456_17962932171197794_6879641484897323862_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ZNGSa8gx_ZUQ7kNvwFpBk_3&_nc_oc=AdoZksbzd5JW1975XB_nWy7FURTS4-gJpK9LK6KuTqfqh8lCBmMgQhXcDpUAq2O6wmQ&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX3JDqAiCnhvcU3ymOaEzZjSm0idppqQ9mRxaB8owOfPw&oe=6B2E6AFC" alt="Cat &amp; Dog 3" loading="lazy">
-                                </div>
-                            </div>
-                            <div class="cluster-tag">
-                                <span class="cluster-tag-label">Cat &amp; Dog</span>
-                                <svg class="handwritten-line" viewBox="0 0 60 30">
-                                    <path d="M2 8 C 22 6, 38 14, 56 26" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="collage-cluster pos-3" data-target-category="Bee &amp; Wasp" onclick="filterGalleryCategory(this.dataset.targetCategory)">
-                            <div class="cluster-photos-row">
-                                <div class="scrap-photo p-1">
-                                    <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.75761-15/512311500_17903618316197794_4860087761035273634_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=xrldHBs-_-EQ7kNvwFOYYh3&_nc_oc=AdoBEZlYH1qzYy40foj5qiVT-eqfNIIXmQT8f_XclCf1pIHtHCcpb60wLdq7N64CPVY&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVJufDlKTuBidj_JOzjybO8mB2x1gvJh79_A00yThB3EA&oe=6B2E71A1" alt="Bee &amp; Wasp 1" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-2">
-                                    <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.75761-15/504244262_17901307098197794_7050493643660051005_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=5LnUPRgpqaAQ7kNvwH2WdWF&_nc_oc=AdrYWds0wIONeWIPAMq6khx7bInFz5KxXmYLHFDRRYsIT172i_5KjFPNtXd5jGcHQHY&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV-T2LyDgCgqlGAADbD2dzCVcHV00WGhXlYyjjI5Ih0fw&oe=6B2E89CE" alt="Bee &amp; Wasp 2" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-3">
-                                    <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/655450304_18086865671189707_6784679381621845972_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=zOlkbO_5l1MQ7kNvwF2kDlc&_nc_oc=Adq4WQNHIFyHY0214g0K6i6kDY26CTUGHZUUVj8VQGaOu13AvSM2JHkyAYKms3wIJB4&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUerxvGbBFD7P22EYwttV666Nh1ymH3odN-egXcjKAD4w&oe=6B2E7680" alt="Bee &amp; Wasp 3" loading="lazy">
-                                </div>
-                            </div>
-                            <div class="cluster-tag">
-                                <span class="cluster-tag-label">Bee &amp; Wasp</span>
-                                <svg class="handwritten-line" viewBox="0 0 60 30">
-                                    <path d="M2 8 C 22 6, 38 14, 56 26" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="collage-cluster pos-4" data-target-category="Butterfly" onclick="filterGalleryCategory(this.dataset.targetCategory)">
-                            <div class="cluster-photos-row">
-                                <div class="scrap-photo p-1">
-                                    <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/623931711_18079203941199255_1822203425869441469_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=p3PWvN8YElEQ7kNvwEsmLxG&_nc_oc=AdqhdP7aZ0M9xwfNeGEhz4GIC7rG2WnLIIlIC6WTJPpoc0BUDEuRWnRz15mM5Vf9Sz0&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQUppS9KPUBfClVbk_gnBJxcFsdlQwHLxPyf3AiLi3H0UQ&oe=6B2E8ABC" alt="Butterfly 1" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-2">
-                                    <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/618025702_17884098255333882_4242007986434227182_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=la6lvMKxhrMQ7kNvwGxEFSf&_nc_oc=AdokKCT9-i5vVKxDWDAfQmnFBKri8m7b--h5r1XHjeRHNSed79BuhbzWoulkLiRLi_w&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXm4OxL1fcAeaoWYrwyJEATkrwlGSv4nc7m_7Xajl3-vA&oe=6B2E6FA8" alt="Butterfly 2" loading="lazy">
-                                </div>
-                                <div class="scrap-photo p-3">
-                                    <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/625094566_18141397027424287_7907619138183955922_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=qrNDHDY1xF0Q7kNvwFRitka&_nc_oc=AdpZ12xHtFTvZXetithLf3qKplS8VoxrHJ9L7v9oWqXlbVgmPFzJGaiERMhx8LXts2k&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWRjUFHpolgPaVKQgarqslt_7_PU14h2EK0rSt0Er8VBg&oe=6B2E5D4F" alt="Butterfly 3" loading="lazy">
-                                </div>
-                            </div>
-                            <div class="cluster-tag">
-                                <span class="cluster-tag-label">Butterfly</span>
-                                <svg class="handwritten-line" viewBox="0 0 60 30">
-                                    <path d="M2 8 C 22 6, 38 14, 56 26" />
-                                </svg>
-                            </div>
-                        </div>
-                        </div>
-                    </div>
-                    <div class="gallery-category" data-category="Film Photo" style="display: none;">
-                        <h3>Film Photo</h3>
-                        <div class="gallery-carousel">
-                            <a href="https://www.instagram.com/p/Dd04GRyPjjm/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/825323907_17962932447197794_1156414297271728328_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=iZJzQPoJengQ7kNvwE7hN4T&_nc_oc=AdqFu-7A_pEp90H_NN8MjIq6OfUuzoseN32lFEtGvFdBFHSCMlS-H_46_CIw5DkuYD0&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQVAe2AARHfzpkypfcmKUaaCCUoiuOjU94xm-H7fXk-FRA&oe=6B2E6A1C" alt="Film Photo - 🐡🐡🐡" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Dd8a_NujxqP/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/825324690_17962931679197794_8844684628649079912_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=5STWAilRQ9QQ7kNvwFrJQaF&_nc_oc=AdriGAadDkseFlCq0Yw13NUbwHuWibg-rj3t7s6HedOS1PczQ-E1__uK4tK4I3npqlo&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWwRyrG5Df9yolnQj_AYYSHWhKHR_d7ah3z2u-ZHKUNbQ&oe=6B2E7579" alt="Film Photo - 【大澳虎山日落🌅】" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Dd5_8uSD_eo/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/825324176_17962927191197794_7521835309839575868_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=XAz6eqz4tK4Q7kNvwHZBs1A&_nc_oc=AdqWbvw5wuL5P6KW3WNfj7DXPset8zMQwyc1lOyS3e0TbYS46uQ_YW5rnvJTpKhG_1s&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVAUOG3nGwKPo1QpUEy2ysDK0xNnNmX8Gd6v4dbndjVhg&oe=6B2E86E1" alt="Film Photo - 【#大澳美食 一日遊🤣】" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Dd3bGB5j3SI/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/825324146_17962926657197794_7296823149358866775_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=jmYomMx-UZcQ7kNvwGSUU3O&_nc_oc=AdoxKubO4N9StcxhoKdTu6G6AcPoQTSz6Srdi3w5OHw00Lr46qn0SEmPVLUJyx6j5vA&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUOJ94ZEx_ROKRgUmA57xAUFsqtmybWJ07TGEbnAQkSQA&oe=6B2E56A3" alt="Film Photo - 日頭嘅#大澳花燈節 🏮都幾靚" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Dd0yS-sD1qQ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/825324229_17962826664197794_2111936238227822187_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=5JzYFChWDX0Q7kNvwFB9l67&_nc_oc=AdrP1JUgwinXxog0IVcar2icwukX29GmJF7fAPmTtHx2-pr0F5cLRQHJbdZKH-Oee8U&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX3MNpW3sxJD1iTtxQ1GSRkvOBy7oADJL99DnsQBLU2-g&oe=6B2E7F42" alt="Film Photo - 薄扶林村 , 香港｜【2026 #薄扶林村舞火龍 🐉】" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DdthKTpj33J/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/823849515_17962377420197794_6317633757083149483_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=3JWpJjY0fhEQ7kNvwEnnl9R&_nc_oc=Ado6bR-tQoZ8dt3LVLW_B6XZB7cfEps-L0Z9h2k3qVPnaJgQ65O7zHGVHsKYJ6v_C4Y&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXuYfM_CxN7OyJWTObmMHLQ3mJerFZIjglmjpj87XTNxA&oe=6B2E7CDC" alt="Film Photo - Hong Kong Park, Hong Kong｜中秋節快樂~~🥮🌕" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DdrTLZPD_2r/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/820239406_17962375113197794_7073360310024480391_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=VNbWU7qBYsQQ7kNvwG7t9Hg&_nc_oc=AdrY1Z43utE7taDdLU4N0TfV1I3NNK5HKtoPTI5_B9HjGC7oo-_uvfWTdh1QhLBfJCs&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVyiwhBKddRKVsO4S9WGRRMepXulYxP0HC2L8mW_54y8w&oe=6B2E5B08" alt="Film Photo - Kowloon City, Hong Kong｜【2026年盂蘭勝會】" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Ddn0Dd-j-vQ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/815535865_17962172808197794_4030660687625526425_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=PFYKkti_JGEQ7kNvwEfiqDs&_nc_oc=AdoEAuPf_YUqSQGZHNW2Tq5esl03r02vwnQoMtllEgElL6-l3WhEl4STxGXaEvz53Sw&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWkXtR_NRq811SMtu899T5_2UTv9iGJv13ZyS6CVxYNDA&oe=6B2E642F" alt="Film Photo - 【把無墊蜂這可愛小傢伙印在 T-shirt 上 🐝✨】" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DcZ9bHwjyMz/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/783406628_17957929755197794_8376840063132937396_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=iMny3RqBWbIQ7kNvwESroh2&_nc_oc=AdrcPq6H_wqQ_IL5pKpIWWMp5tHOBZ9PYni3TSJb1yDFSugsJHOJ20H4VSwfvEUU3wo&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQW37Gk1EowQOLWfYg85o-HnqK_nQ6wehSoFa71LW7bByw&oe=6B2E73F0" alt="Film Photo - 【🕌 九龍清真寺開放日】" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DcU--Azj8y8/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/778291221_17957670570197794_711435227943456541_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=r_PGOzGcyqgQ7kNvwFUoOYg&_nc_oc=AdrPC0V4V3YoAcAaEe9f28_FK_0zQ2zUBFl6yaDQKnkujQpNkhvgnawlySEGMqFDezg&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWUjM2tlvHz2BsMZa3KjMRaLKpxJVyrxDzN3h5hbuYbdQ&oe=6B2E8079" alt="Film Photo - Hong Kong｜傷心的小故事。" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DcSdnAPj1pl/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/779865219_17957537352197794_1726370999150863658_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=hv04pXJage8Q7kNvwGWeKRr&_nc_oc=AdoH3vSTqYVhvsWkqjHLg2NRV7bprfOS1mT93eEsqme2xJPvuzz4DsDPXIiBaX9pEIU&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVYzONT_xCLoiBl-v_O-oRKEsj1L4BeSvmMwSNMJQPdjw&oe=6B2E7D03" alt="Film Photo - Hong Kong｜入手咗部傻瓜機📸 好耐冇試過無腦攝影" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DcIVh4Djw7l/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/775814321_17956887480197794_3485319167188741862_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=hcB8Zt5DfpEQ7kNvwEFYBnw&_nc_oc=AdoSCR6t6cAo3SijUEJGq-czwqNCgY0vlNfiUi0yyM8siAQU3rXT8Rciwv62yQYAxIo&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUZ7O_gaCDXLa4xS93GW9aTb6Mht9DoF0ARwYHq2bcESw&oe=6B2E7990" alt="Film Photo - Kathmandu, Nepal｜到尼泊爾嘅最後一章 —— 燒屍廟 /" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DaSUQoLj6h3/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/731674072_17949733476197794_8937726516208436_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=etnBi9zr0e4Q7kNvwHTsJmw&_nc_oc=AdofCDHb9JZk3ZgszqLeCQQSGgRjmQqd0yf3yJvCXa6bmxgsrtgrPbZY6X3_wkhhDno&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU6YP11fT_f1LDNbTIGH8ss4j2BuXebRw5P7V2wnf-Sgg&oe=6B2E6D4D" alt="Film Photo - Kathmandu, Nepal｜尼泊爾除咗有好多狗狗 佢哋嘅宗教文化" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DaIaEjvjyUO/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/730474048_17949080877197794_719089146519138431_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=bm6ETvqt1HMQ7kNvwE-YC8H&_nc_oc=AdqlLK6hr6UaCmZCGqV4HfnBFdC2Dru3MAxws4qyooxov6ws-_Xx54Em72nZ7g-1EeQ&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVEkAqldKKbNt0VEiPipXEdwt7BF_1k33f-dnmj9ZA2xw&oe=6B2E76C1" alt="Film Photo - Kathmandu, Nepal｜喺尼泊爾可以見到好多狗狗" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DaFN_yfD9HY/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/730109472_17948836500197794_8221285967549343972_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=_z9Oj2r06FcQ7kNvwHF2c-2&_nc_oc=Adr5wyKIK69gKaJZY4yGN6KDtnnjU08k5USgx2bwJxnpayawxgRWkucWe4mWeuF63ww&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU0S42rc-jiPY4MtRNoHmdtc4wEtom-1ky6XA0Gzx43ag&oe=6B2E5E11" alt="Film Photo - Kathmandu, Nepal｜今次去尼泊爾特登簡咗新菲林 - ki" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DZAXHzKjxwo/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/710374020_17944931361197794_2909210991505315679_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0FnOFcg1OCcQ7kNvwHIlIYQ&_nc_oc=AdrW5bjN90G4Aiv0LiokSceuys3oG85HyUOAZf0zlFVWEPV1DTcnTrXM-ojPYJAV-qQ&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVD9068NVt4bGSSxubm4RkMx9GgO1woi3qiuleUqRbw_A&oe=6B2E5E79" alt="Film Photo - 香港｜啊啊 想比賽 想練習 幾時先得閒 ́д` ;" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DY9_EK1v6BP/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/710098623_17944792662197794_4949550056027349479_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=8rIvtCntE9QQ7kNvwGwfmLc&_nc_oc=AdqnA87BwxEoD5jlt8thwFRAG9CGlLBqbgsqlIRciTuem9rO0C_DfOszVXP_wX6D6K0&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQUHp47nuiah7sJA4qANZk_qbFUT6uRzuioVSEByUMzPQg&oe=6B2E67C6" alt="Film Photo - 香港｜搞不清這半晚真假" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DY6_g6zv_gW/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/706035401_17944610727197794_7499240700124614193_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=UsgWv0bY_k8Q7kNvwH_Fved&_nc_oc=Adr05HTeoBXJvJ4jMR2Sgk3qPWISwIfD63CFo9qYah-8T1i0jCtGxnOImr6ur8EhiRk&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQUIG5bqRuP2D2lj_TJT7EralZgOI1Igkay_CgJHn-3W0A&oe=6B2E78EA" alt="Film Photo - 兼善里  Kim Shin Lane｜我要逼你哋睇多次張相*\(^o^" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DYzpHthD_qs/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/705305919_17944173177197794_7588944292751389987_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=95RAKyGcJLkQ7kNvwGBSpGm&_nc_oc=AdpzmnMBGXs3Qd7g85dXokmElVz48Is700pyB2v8US7EW7r8SW30J88MhhsCNsPMXeY&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV7A53SHqiHGzqi-TkJrZSSyyUx3SYM_zGDFJ7Cg4RaGw&oe=6B2E6F57" alt="Film Photo - 兼善里  Kim Shin Lane｜我並不熟悉這個地方, 但路過就想" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DVhrww2D0tz/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/642524043_17932230099197794_4373025970341948085_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=QVvMHQsCsQkQ7kNvwH5RHIe&_nc_oc=AdrSwfBGF9H6qjfN_2IoHIBzHErkFZQ6tDmD0PvNQjfN7T3Dc8VkKr1f2VOayYf_8bU&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX65bQr7n3MXBKWTj9JbaBLKqUuBtC38xFU9GUftooLmQ&oe=6B2E601B" alt="Film Photo - Lai Chi Kok, Hong Kong｜每次做完gym最期待可以" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DVc4X33j4L6/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/640887718_17931972741197794_7770953949887451682_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=iO3SgC6B2RIQ7kNvwG_y-u-&_nc_oc=Adrvjz8x-JOIuYjTfhLW1G4d6ltRDm3SKyWcZ6f-jB2wwcavsEBWVhxxvAKpTKj89zY&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWF6zGdAz3OkNNK9cILk3HKNSKUcR67-JxsIjovtOEDFA&oe=6B2E7A7E" alt="Film Photo - Tsim Sha Tsui, Hong Kong｜陽光淡淡咁照落樓梯間" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DVZ6bQNjzSw/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/641141033_17931811305197794_9181959620426452561_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=NDCIcb7QxVUQ7kNvwGfqVvC&_nc_oc=AdpulKYhBRhUtPn5yE5TGn3-ucP2vya5Yb1bZ2PgyG4PnOrJVjO3tIbOott_7KR68z0&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWZRUMdXJAYMYQZmroSiFWbrxgkZyMyGQtZDiSxpeWzLA&oe=6B2E855D" alt="Film Photo - Tsim Sha Tsui, Hong Kong｜去咗天星碼頭巴士站睇" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DVVIy5pD3e_/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/641122902_17931552891197794_5024469431769008300_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=q_lU6jCphSMQ7kNvwHnmbsO&_nc_oc=Adolq2vV5WAFoNvZ6v9ljn41JHYjIMZYb-uxDUUSdxg-uHXQrWzvvTE9YUPWzMN-ziI&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUFh7pyKdoHdG7x4fMXU5W6oEcUV4Xzj3eogLrLNgfHwA&oe=6B2E7A3A" alt="Film Photo - Kai Tak, Hong Kong｜情人節行程 (2)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DVVIuR5j3K7/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/641223851_17931552849197794_533755615412965814_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=HKV2KBQD-YgQ7kNvwF-OBYA&_nc_oc=AdoIgYdhqEsRLJD2lPjApFEDbE0R-AV1ZICt4MoZXi1QdLUh7j52hs7II8wHsMUylas&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXuZkXAEvXUlrtaE4DBv2dQ9BHvMEAoTEViVni2bjvd_Q&oe=6B2E6412" alt="Film Photo - Tai Po, Hong Kong｜這是什麼JFFT代言人嗎?" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DU56_j8D_ck/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/631725282_17930220768197794_7487062486817831186_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=yR43zMbgoP4Q7kNvwEcwiar&_nc_oc=AdqnVD5UPNYsH7Y_Jc6lnKRuQyawggfmhlOs6hpDkyLyyxP5ZWmUTcXKh03aVuwhyz4&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXub2DQe9O_KF3Nhe4RsmDoyYTYhFyrm45EM0KBWyagFw&oe=6B2E6EC7" alt="Film Photo - Yeung Long, Hong Kong｜新年快樂!馬運亨通🐴" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DUSc1AZj8eB/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/625345085_17928305604197794_7644856701617736120_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0D7rccbBPjkQ7kNvwGOOA59&_nc_oc=AdpZa7DefCy55iskBoImkgTIevwTBgYfODz5Lw0x9nGyzvnQQ7x5xgo7TPO4XxLIDcE&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXytvRmV9we-1hDz9ZNnB1lgzYRT-4g0YV-UuW9BZZ88g&oe=6B2E6F1F" alt="Film Photo - Yilan, Taiwan｜第一次唔係香港倒數🥹~" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DUQGl9Cj49I/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/627160936_17928304932197794_8571680947014784102_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=_BxvTQTROzUQ7kNvwHIOT79&_nc_oc=AdqyFOx-h8oVLLaw1sqRUT7SUfnB6i9qBREpyz0ND8STErYHff9rXgo2NNn43M2NYJY&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUK9fF7nF-DpcUslHoiL3YfEQOBDNlUzG2Ucs3c5iJFOw&oe=6B2E7E49" alt="Film Photo - Hong Kong｜2025年嘅聖誕🎄" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DTwZJ4dD4Ey/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/619227525_17926834788197794_4752416828485326107_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=7qhgh6D1O1IQ7kNvwHm4ZUX&_nc_oc=Adr3gcAzIPdKtAwjDVd9E1Mkkg8EsYbkzl5EAoeowVqv-worYV1v4lWS4nqyyjMGgT0&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXba1K6niO_cbrQoANvzEEQvHGBwwOW2BsXgBHDJWLy0w&oe=6B2E8331" alt="Film Photo - Yeung Long, Hong Kong｜十年一屆錦田鄉酬恩建醮" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DRr0Gc_D5rz/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/587660615_17921071557197794_4204186095859331232_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=djvBlVr2scAQ7kNvwENXgzx&_nc_oc=Adrp2bRm3YKkfo929f-5sBjPZgPw_NBC346mcvNvKzrRPdxeMvtZHtgHQAza1_djjOY&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV3IcwU7w7N4aRbmVJP00IRG8yJ9yo_yYYr2bqqCidhcA&oe=6B2E6EC1" alt="Film Photo - Tokyo, Japan｜Night in Tokyo 🌉" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DRrzmQcjxnj/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/589111889_17921070690197794_1942032184494319873_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=J6_BI8YbWOoQ7kNvwHHA08J&_nc_oc=AdoJymPUkAOFND58EohbelbYEO23GCvu2PWgHD77kWOa42hhPPEBfcK9FJeDOZhrR1E&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU3Ng9_H9_PIMP-m_MuQm5SKoF3_-N46AWXbqj9Axpp3w&oe=6B2E7208" alt="Film Photo - Tokyo, Japan｜Tokyo 2025 Deaflympics" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DRrxjsGD7c1/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/587190283_17921068224197794_3318333845834930095_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=crW29TPI8IsQ7kNvwGIYbtF&_nc_oc=AdrAPesf_1PWVIXr8fzpV8KDcGK_rucb7ckvYFjGkTZPTHPbY6zY5KXQuv9Kx-PbEsk&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVw3TXOG_2VcmqoJPB4cD59HqmFXTASwuNS-fcfFyHhRA&oe=6B2E6D24" alt="Film Photo - Tokyo, Japan｜Day in Tokyo🍁🍂" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DNfcvbwz7m2/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/535831036_17909651709197794_8259860168360206694_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=gs_ru_idlCMQ7kNvwEsq1VR&_nc_oc=AdrX9IeRmHzzRqL5phOwwh5xRqLAJgNdQ2eYcCwQn19olos0d_B5gFAbZjLc6pDUae8&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQULFIWVcKBqF5tAMCvzRlMPhhVOJvi682Yw_AmxatsVTw&oe=6B2E757C" alt="Film Photo - Tokyo, Japan｜Temples in Tokyo ⛩️" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DNW_m8CTpqi/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/532949398_17909295150197794_8554097112103038986_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Zz0i9u5G39cQ7kNvwEqX9nt&_nc_oc=AdrY7OXX2C7DsmglO51MV80451M9eS80DVDSEtziXTLsBRQB-xzMVKGSWIK3K1fqdL4&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXNZDtLiNb73rHAD_ivO7iqK6NRpHyPdaxzbqscpllqTw&oe=6B2E7471" alt="Film Photo - Tokyo, Japan｜Night in Tokyo 🇯🇵 🌃" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DNW6r7Uzj3F/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/531390742_17909291025197794_1693684585202621993_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=OPs7yUr5zgEQ7kNvwHDlrQO&_nc_oc=Adr9RqC0SySqAGZGL9QfzIemeL2KpzDT_uAQq68BDyme7qa9geyL_gFl8ZVbUp8gHMI&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXelL3WsJYD-vqAP-krzTGii3hbcTxLgLhrYqhPn14dHg&oe=6B2E86D8" alt="Film Photo - Tokyo, Japan｜Day in Tokyo 🇯🇵🌦️" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DLc-EjQTML9/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.75761-15/514195692_17903789385197794_1405990679030600171_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=OfObC8KyejwQ7kNvwHIo9IH&_nc_oc=Adp3wmYaiZqTlRFWf00e0PwCmon_5xsf4MeK2vDrVZf8HBx_v_LYSgX0dv6XLE3Q7ss&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWHvRZCrIO9n2aMuQZkmIOYyNDPEfHDGAK1sl9Me2-_Bg&oe=6B2E63A2" alt="Film Photo - Banqiao, Taiwan｜Night in Taiwan 🌙🌃" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DLc84VfzsT9/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.75761-15/513837641_17903787465197794_4905502716712355065_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ICAw243P-cYQ7kNvwGluSfE&_nc_oc=Adr_sPgHJmdRR0ZMb5YGRMZfCwpMewAXgg-yjfn9u62e0DOK4JWY-gr0JT3nK2pJnk8&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUAgaVnkyQp5VdddEY3bdXKeNE-QKFETxIs9c27J6SSUg&oe=6B2E8415" alt="Film Photo - Banqiao, Taiwan｜Training in Taiwan " loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DLbS2fczYt1/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.75761-15/513936197_17903708724197794_5724580500922719433_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=zQ1cqbbC4S8Q7kNvwHMKWnm&_nc_oc=AdpPFTzvZYCG3cN3Dqb8jZ3Bdjs7LK9T_rI_ND22XqIOjJWgxeoPS4w9KvvrIn1Jxsw&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUihNy19DmBbYXkiwpsPdylu_gx-UW_B8r3YIoBWcRmpA&oe=6B2E8348" alt="Film Photo - Banqiao, Taiwan｜Day in Taiwan ☀️🌤️" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DKBTyPNzJRM/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.75761-15/500283310_17899335237197794_2998511809900608407_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=fonQnS_cG6YQ7kNvwE7ni87&_nc_oc=Ado0tq9FQUvTTfVNvrvv8tVA_fuzaLbt1Wn2ltEGmj6Y75a72ASoJYfAoWAbhHv7s-w&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUUeTcn4lspMahpu9wL0HdYtF3ZoarXLThCnPY1pDtWnA&oe=6B2E73E0" alt="Film Photo - Seoul, Korea｜成為左福寶Fans一年" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DFmcAW_zskM/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.75761-15/476301018_17886369798197794_6391090715458944058_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=jNFr5qJIkFgQ7kNvwHMhA9P&_nc_oc=AdoWB3N6QSQ-L3aDkMlWbqh8unJN_uWmu4jAreBJvtPN5gVO1WGGtGpbxob_fF7fhoI&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUthpj4ffTNxBAvAshLLYb4o6fzRWg-9z8mVjCM5BOzPA&oe=6B2E5BE1" alt="Film Photo - Home Kong｜Memories of Lunar New Yea" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DFH72UuzCE4/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.75761-15/474722359_17884930053197794_7195802719896986512_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=kc7OKefI4IEQ7kNvwHlP1dU&_nc_oc=AdogDHAGbIICgAALC3KnBl9RoEpcrHWeYpRAAoD804QNy-T1mjcYeV5tTKV1Xdn3f80&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXKdde3InaAZH3lmaqdWMSDCvFY2dVlbJX3Mhr1swZhVQ&oe=6B2E6D2C" alt="Film Photo - Shikoku, Japan｜今次燒底片燒左大半張咩都睇唔到🤣" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DEMuvmuzefa/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/659639787_18419029993125933_7336881443777347320_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=U-wFN-MAioYQ7kNvwEQ3fbi&_nc_oc=AdrXpvl0vzfaEodKuJ7GS0XVvooCZ_jI7NGlpOG4kflZdMcfO7Ukhi0DVoR2koAGtTM&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWbky--LuPLhpViAfl12PyQJzdhszf8ssotuOQe9Tsq1A&oe=6B2E61C5" alt="Film Photo - 第一卷菲林🎞️🎄" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>
-                    </div>
-                    <div class="gallery-category" data-category="Cat &amp; Dog" style="display: none;">
-                        <h3>Cat & Dog</h3>
-                        <div class="gallery-carousel">
-                            <a href="https://www.instagram.com/p/Dfg9-tij8cS/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/899055534_17969417391197794_3012062558092045577_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Uarj1MjqqdIQ7kNvwH5d44_&_nc_oc=AdpFryI_-xc2IYkQ9zAtkY-CO0wQQZhSu8kL7tfj8ppwufFsrlDwLB9hb7J9Gd6Oqhg&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV3nZY5ANxb0lgdJrrrdbKw-Y0L7AEA9DrVPgNXqoQQKw&oe=6B2E644F" alt="Cat &amp; Dog - 梅窩農田裏的兩隻狗狗逐漸年邁" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DffBNROjyAI/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/890791918_17969314359197794_8011130029275289990_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=CF_CTcpBrXoQ7kNvwHuKjKt&_nc_oc=AdriMfHKVDM0jdXRLaQcerPHOaSZWHdbgcUvnjDs_6pj2wk7eA2dxJw1aYB-WUFy5rg&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWNAVSRRAv1EDHKPHDjA4PEe0uHW1i3wHbMaIcfetSUPg&oe=6B2E7286" alt="Cat &amp; Dog - 阿黃的室友" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Dfd3vauD8oE/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/892545009_17969235285197794_1814141784196088076_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=rVyBLVUGsesQ7kNvwHSCNhw&_nc_oc=AdqMYZ3L8m6cSEntTm_Dv8oBweyufri-fofoFuepDfCgMCffhmxNowueA0sYrTn73k0&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWvrKJjmvTt2BZ0qSNMaZGk3ce2Doz-ePXRRe1btEbeoQ&oe=6B2E67C5" alt="Cat &amp; Dog - 梅窩老狗狗 - 阿黃" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Dd1D2NFP5G4/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/825324380_17962942296197794_4184507177539123386_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ugwVfWdQ3YgQ7kNvwHaHsf_&_nc_oc=AdqDXE4tFsKpZ_PhxH_S5uM-8LEOcLY0Q4Sxry_jAdJpeNbKjFjUkuyO7b8jkeuDVU0&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXWAdFy4ifdfK7t_QogZhQ6QoBKBh13KQQ1aoDAeAhziw&oe=6B2E74ED" alt="Cat &amp; Dog - 呢張係我生日第一張相" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DeB5NZ9j68J/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/825326456_17962932171197794_6879641484897323862_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ZNGSa8gx_ZUQ7kNvwFpBk_3&_nc_oc=AdoZksbzd5JW1975XB_nWy7FURTS4-gJpK9LK6KuTqfqh8lCBmMgQhXcDpUAq2O6wmQ&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX3JDqAiCnhvcU3ymOaEzZjSm0idppqQ9mRxaB8owOfPw&oe=6B2E6AFC" alt="Cat &amp; Dog - 喵~~" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/Dcc3LzKj1O2/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/784389246_17958076653197794_2945224126560108454_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=eImurNzg6KEQ7kNvwE-VBDz&_nc_oc=Adpxe0eFs7jOIwmlP2hrdiiRLFjT3grK1y4YX6Q-myy0ot2Zme5tt-DN_rM-2ssczsw&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUvHSKR8EiKTFzC2TSxdqmeqxfYS-7sTnLo4o0AKWEcHg&oe=6B2E83C7" alt="Cat &amp; Dog - Hong Kong｜傻瓜機自動對焦功能好似唔可以係側邊🤔" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DcIWbAhj2-D/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/778273596_17956888752197794_6328796696271962455_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=8IHBH-3e30oQ7kNvwG8lI3h&_nc_oc=AdrM9mPDgjrfQtxf5GJ-8gCTiqNeUPpGL8sFHQX_ObPbyZP9b9savMkl2QWGTrGRXyw&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX5IZq3wfc1wA-rhfxJwsMKvGcm4c0KNOZm3YZDfmAThA&oe=6B2E82C8" alt="Cat &amp; Dog - Kathmandu, Nepal｜你睇下你 cute到😭" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DYzgHb7jwcu/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/705154408_17944160967197794_7587948474403610895_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0kgXxT_Q-RMQ7kNvwFGqRMA&_nc_oc=AdqrGkKKiFk9wa3uy1s545vuN7kEv4lOAVAFua3k9HhpdXcKs3FTNblSAQHlWkaKock&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVi_BdUe7qZj2s_UZBavCYrLQSQmvYHE66wjxKUINlglg&oe=6B2E5687" alt="Cat &amp; Dog - Mong Kok, Hong Kong｜一有相 就會忍唔住想一次過po" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DYzeiYGvLLH/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/705968315_17944159917197794_3701126934905372904_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=yvNUd--mCFIQ7kNvwFD21My&_nc_oc=Adr93zJjV4NA5JzPlHzq7GmRz3HhLU66GahYpcDbxf23_CAn5EA4LEfI5bmO0Lp8k-U&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWLYsD_-PBUJqxD2YN497ceIc4e7RP4eXJ6Vl86qCErVQ&oe=6B2E6126" alt="Cat &amp; Dog - Tsim Sha Tsui, Hong Kong｜已經唔記得咗用咩影嘅" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DYy29tCvxmX/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/705246663_17944122816197794_8381551102030801543_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=LA9c_c3qT-QQ7kNvwEiRodq&_nc_oc=AdrmgSCbuKsr-p9rp1u_hTNgGvzBTlcx2ch7YHP3gbr4pfj2HFyBUSixCQT1meJkpgo&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXXZ10fg1mSgjXlU-4GW7bmdB1Q800oUDr-z__g5zgXoQ&oe=6B2E53BB" alt="Cat &amp; Dog - 大角咀｜很久之前用手機拍下其中一張很喜歡的照片" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DVQPXxLDz3I/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/639871162_17931285798197794_8604111165851378040_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=4vaArLK8x2gQ7kNvwHFrBsg&_nc_oc=AdrZcgmD455ATsGPGjX3r3ekUZUr_FvbLDA8HNrqe7yEAtAebaZJvZ0oJRaBs04I1Uk&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX5IsFI7tPPmwogZsyropej35OGOCGwzbCRoLYZYJ_93g&oe=6B2E89CD" alt="Cat &amp; Dog - Tai Po, Hong Kong｜情人節行程 (1)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DUkNOywDxLC/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/631783385_17929196946197794_94021617659026886_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=eo_HiQ-wINkQ7kNvwGJFwAC&_nc_oc=Ado1SMyKQY_eU-PtGY5VbyH7vIm8G90IAKliGopJJ_mx9noRCvZdz2O-Skkhu9bhqIk&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVKjCe_gmCrOpNgWeN63ocLUMDlWbxV6w5Y9ZJXhQjnDg&oe=6B2E6E56" alt="Cat &amp; Dog - Sham Shui Po, Hong Kong｜最近入手咗部新相機 -" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DUVA_CWj58N/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/627154201_17928307080197794_976292697868081776_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=x33iW_xCcGkQ7kNvwEaGSJs&_nc_oc=Adpk5WvKLRGzW0wZBZbLaJ18tyUcFawijPrHaahfzdP00BVcuEEqeX6nww1hpEUekwY&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVx08eazyIpLeggpvJ_tnPfW0kIT4uF2IfH72_n5ZK0Fg&oe=6B2E7B31" alt="Cat &amp; Dog - Hong Kong｜2026新一年~" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DSHhVeTD9Q7/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/588887102_17922039279197794_2664147254576926424_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=8S260g4lW_QQ7kNvwGCs824&_nc_oc=AdoMAAjk894wfnXqbDps-5PYLxgMT-_RsUQ-nJ4ZC-z9LcoDlKSeF3qP-DD1xuC6TuE&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWWJ4AmlGDl2mZLxINL2a_BlZCYVy4ZQFsKJUIPZYaT2g&oe=6B2E7AC0" alt="Cat &amp; Dog - 隨着牛池灣村清拆的日子越來越近..." loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DSE749ODzHo/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/590415337_17922039090197794_5256741382784292925_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=mOYeAKq-eKMQ7kNvwFOfYw3&_nc_oc=AdqcMP3-YLt8ReYc1mBDLtOl4S5PW0OZ9PnvKCNr2Eq3qU2XglXdiIZZPPdyRFtC_J8&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU5Jhy-DNomPtxKaGLvBzFFbtLgJTBJrpspESgTnt5bxA&oe=6B2E8A1B" alt="Cat &amp; Dog - 大角咀｜五歲的糯米糍和他的貓爸爸住在一起" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DSC2Q-tjwRv/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/588725466_17922037452197794_5690038163790437504_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=nk0efy6yx_EQ7kNvwHMycgF&_nc_oc=AdoKviv7TI5Wifat3y15gGgBAFxUAVywgOS3QBQpwZX2f01YTyzCZyMfj7sn625B7LQ&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVKEzK04TB5gfdjmBX5ZHHZ_QO4OvFExi1w44W4g_Kr1g&oe=6B2E7FDF" alt="Cat &amp; Dog - 粉嶺｜某一天的下午" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DPdA0i6D2Gy/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/559011022_17914969620197794_793264524997775646_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=oim94TB6-H4Q7kNvwFFJVxd&_nc_oc=AdogqYySV0gwsC9AFEuXoewdJfU-tWqJpVAS5GK_G7RMcTUggDM6bg_xZyRhJKgV9iY&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUtSp3gk7QFmIKEo76fLxT4H1J4jYozRGZcla2Vu_B7Nw&oe=6B2E89AA" alt="Cat &amp; Dog - 大角咀｜🐈 | #urbanwildercat" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DPab8LWDy2m/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/559317205_17914969554197794_95416559958510131_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=XGHBEdAJIgcQ7kNvwFVvEFb&_nc_oc=AdqKoO9Hqhk4sqUEk0-cV-wICJ-elh47odLDbByMtExuEAC42_V4jwoHEAITMhOITTs&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUx4SNiMnFKx6P0yiw3tdaIgSYIJuyYwWp-DXfq-3aEdQ&oe=6B2E8903" alt="Cat &amp; Dog - 大角咀｜大頭貓貓系列🐈" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DPX3J7-j2ai/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/559820191_17914969350197794_2248080604058630416_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=bXWgeRzvTAYQ7kNvwGcoNBH&_nc_oc=Adr6sOzCdfD5zz5JiSV4Q15cVfHIEXLS2atQb5WJ5_-46O-xAssvaD_IR1GF_UVx6Fg&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV0sU8cPzLvvgSyFYZM8b-tD3x2guU6aSuHCimbcm6E3g&oe=6B2E7FC3" alt="Cat &amp; Dog - 大角咀｜大頭貓貓系列🐈‍⬛" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DODfBsbj_5G/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/540621645_17911276977197794_5029113823963961542_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0U6L3fh-agYQ7kNvwEsiyuv&_nc_oc=AdrF-0ED9ZqBsrxtzhcY1jEz2rRpsFcJgWmGOcuMGnWD_0sSFo3JK2BLrqPnpqaUAO4&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWfg3jACKI-Mx79k9r-4HcB26G1zVZVnyro2LjP5tQHwA&oe=6B2E7A36" alt="Cat &amp; Dog - 係大角咀有一隻貓貓 靠住街坊嘅愛係呢個地方安享晚年" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DODedklj7T4/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/541546711_17911276884197794_5038153194725218797_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=QbdDQ_3m1OMQ7kNvwHEIaTz&_nc_oc=AdpErloHnI-VzSCdRsLVZAQ_nbapQCSpeDbmIRbTRzcAaywLY6FLXrRNT42nOlH8WEU&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQVHtciKgENoDh8ug3W1UG4c3Kza7NvnxkmULbg0755MMA&oe=6B2E5CA6" alt="Cat &amp; Dog - 荔枝角｜🐈‍⬛" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DODUKeFj-ic/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/540769853_17911270767197794_8706888158630717150_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=_63FDiuxWuIQ7kNvwF7xdrS&_nc_oc=AdotiEqqufCIlSl90ZxBWRTSRypBnOM8INfEY-pTX8VpE1Li99XWZTaNv37rD5Co8pg&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQVTshTSX0mHZ_RihGtBfO87ima5t9aibh4ETLro4a9gpQ&oe=6B2E6433" alt="Cat &amp; Dog - 旺角｜🐈 | #urbanwildercat" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DE-CrB1zPLZ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/654031169_18108924415748286_1040380737135040632_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=3LZBKak3VjQQ7kNvwHKQk-n&_nc_oc=AdqHphU3Gydzsvmf4BLEgEh81YrwdA4bcA5JW16ZhTctiUKTxnneDbX-gVG04ynZr6E&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXHc1JhTXakOUhIrWhLU9Zb6fCKSEc4HWIgO1FfOd6quw&oe=6B2E74E3" alt="Cat &amp; Dog - Shikoku, Japan｜Meow 🐈, Woof 🐕met in" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DBimarjTAKW/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/670560124_18090177893268726_2275376997886033126_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=yttaZWjotX0Q7kNvwFkAKFu&_nc_oc=AdqUPLgh8PuQ7mm8d3wyc2cXEbMvrcEMSIEaH8LianMmC1Fh8seIL2-x24yZObbFRns&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVSsmBklJymT7s2wXuZ6TgL-oXSzjNhmBXVMVhSadZTag&oe=6B2E73FE" alt="Cat &amp; Dog - #urbanwildercat" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DBgBmBVTCZS/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/662356958_18358224382227959_2964929059759696251_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=vUBrAvXJJSwQ7kNvwF0Qeck&_nc_oc=AdpCe0nxxhAxTFiqm6uBStdQGOTB4BxwQJ0qR5_KQUMISfpRhGbRszzDdQmEi_XXR1o&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVrnZnzziG2S06wLYXPtTbbXtWYj5V6bdGKC6HUKnWOiw&oe=6B2E6D38" alt="Cat &amp; Dog - 祥仔🐈‍⬛" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DBcDkFXTHc4/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/623905950_18041564033740420_9162292644322050553_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=s4H0koAaWUcQ7kNvwH7nIgj&_nc_oc=AdoHDaj7qM43c_tCROthZ7oRAiSBVIYCPVhhsVq8vB_MrUXQshiYM4atm7FhEE4pAJU&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXLv3nVbwMyuXwZyD38QV5fpe4igixaoPYuDPcmDqbrlw&oe=6B2E6A24" alt="Cat &amp; Dog - 細妹🐈" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C_o5bpATbyv/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/662225033_18313810414284986_5434438307128148762_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=ENfBg2o9IbQQ7kNvwEMFyPb&_nc_oc=AdqAUU6D9owdQL8B57hpNq7nc6vfIB-CGAAwV4V1TsvQrhZKmh6gOFKmb1ok8osjy84&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVNke19TLzLD5Fq82_hYlELX-9MAHI028difqmjwFiZng&oe=6B2E7B32" alt="Cat &amp; Dog - 📍 大角嘴" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C-KQspdTBB-/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/670016673_18101584273766320_5736549290230567103_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=7zf4kkapuvEQ7kNvwEgDvD_&_nc_oc=AdoPk0bV_JUIRIrcmoWRg_cvz_yqwVSgNpjUgq5ej4ZoGtp4aM9D00w3MtVCi19a3ok&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX_Y1Q-5dltvlzQxGng7I4wfiF-HmQFzCRu8vq5oFcSCg&oe=6B2E86A7" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9hR16ezcKh/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/662311527_18453211411104494_229309230781747065_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=3FdFt-luZhgQ7kNvwGwmon9&_nc_oc=AdoolWqt48Gq1guGlLWWbRuMpnwaaYUvpPcSZ7FhuPs6loJAcwvWJfnTnuStnlm_Er4&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUkCHEdp55k3z_ro6wlm03_-fGylCLXS49gMNsbvyxTHA&oe=6B2E7D8D" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9efMmxTypi/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/663204298_18077137862153809_7836764243943183677_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Zh1IQFlQlskQ7kNvwEPdQlu&_nc_oc=AdrNu8VDFOxGpEyzmZubR95eH6X25pi9233M0QkSmPLffdLvII0rqnAKbfiGD5aGrFQ&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU0HxdGS4i1urHqg64-TSvjBw6GMffFmczD-Z6u-LDf1Q&oe=6B2E8AAC" alt="Cat &amp; Dog - 📍佐敦; 公園" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9HYDa9PrkL/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/651034824_17979486065992598_930302802166800455_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=K9zY5E1LXRMQ7kNvwE-fmLi&_nc_oc=AdraKfxp-6ivbhplPxi4IHvYyUnnqfE2hVYPiLfnw9Uklbp8-VwvtOdj5jJke4khgrY&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXEPeibP_kxWR0AKlRJ_a9P3wBE6f1ewrUmcJ7mRm4-Qw&oe=6B2E6680" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8eHUtaPydl/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/656191817_18092138339131746_7389964895334717694_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=eKTglhDJ93AQ7kNvwGM5VIF&_nc_oc=AdqRPDGCyx4UgV-IVqgpDoLjbuFJu2U4oqiLpQM8JNWFl0bXJLY5AxDpdS2EAE4XqA4&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXL6Zo3ZcD8TCYVf9h3om6K9UnAj6K2UQ0KKFZdjOeJpw&oe=6B2E8059" alt="Cat &amp; Dog - 📍 灣仔;路邊" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8bihcTPm7h/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/669528142_18104251936928816_5214647311664707240_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=-jBGqSoSOuMQ7kNvwFSrHuz&_nc_oc=AdpkmEV45g7epfFV-ekkPYnML0SHJ7mMQnZOOxJ6CAOf0tdmVTnRi_soG_5L7eDWHfo&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVCYbZBhOsTPqVrPW-kJ4XS6XeEtu31Dxee9GeuwwQRxQ&oe=6B2E7317" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8Y9tBRvv7v/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/649411623_18002671532890894_9141996184820788031_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=uEY0JNos8RYQ7kNvwF02FT3&_nc_oc=AdqNirUYNtXHDA2wAwpfONnM_5AcGyQC0IW7Qw6mgF6SW5fU8m-iXgzGyeIfCTKlo-c&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXFRcirPgL1UPSaueE0HJ41E0ASkz7NLv89ekX1bUQyaA&oe=6B2E60B2" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8WY-uIvmTi/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/624769465_18083550191520608_5542219111464546689_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=x8prjjyLFoEQ7kNvwHHj4uL&_nc_oc=AdptkaxhERGFeA-onBdhxQVxQEqXCJrv7WP2bviSlDacUdPP8MQLmLENiQfzLa3IKHw&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQUC_SBnKUZ-tKDjdUgSOO_RGjMUih4HYN8m7MI0Biv4UA&oe=6B2E742D" alt="Cat &amp; Dog - 📍旺角" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8T0JpWvEjO/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/651221217_18100321490494400_59326040048150366_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Jbgs_HDcG8wQ7kNvwHZ93cP&_nc_oc=AdoCHEKFOA2Gv3bhaA4Tz3Xqg7fWRM-lHO2h08ITV0x0BEFW14G5wKFMqnaXJN96HhE&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXFGWS0UJcM0ft4zU3G4cyQ6X_zY0mkgAu5A7s2Q7fcdQ&oe=6B2E68CD" alt="Cat &amp; Dog - 📍旺角" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8RPVciPrhQ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/655460678_18126768517561989_2874823256319536050_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=8mI6fN1umxUQ7kNvwE2HfdF&_nc_oc=Adpn6EID4KpHvkaGDzudnynd3xMf1z3FBL0NNkme6ToWxXtBbZHvj3TuUNUbOE-fEdA&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUdPmu5y70sbQCUzllRdeFg-O4lst1R5ZYtmsxuoULAXQ&oe=6B2E83B8" alt="Cat &amp; Dog - 一隻有珠寶嘅貓貓🤣🤣" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8Oqi4WPEWa/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/656878405_18121929931611828_6064450455543519197_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=fKeV2rw2Mw0Q7kNvwGrl1FU&_nc_oc=AdoClTDFHYDVQzfOiYnNfg8xuuEJ1IdpGvyiWjdKRaEweAkWwZt6LJ72LD0GQ5UmKLs&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUaiVXUbNdh5x6r8bkb7G84SneD6rdabMNIh8eRhcXWGg&oe=6B2E77C7" alt="Cat &amp; Dog - 咦!!你黎啦?😍🐈🐈" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8OqlO5vMl9/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/655186655_18110046109773394_4092262196649573002_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=nooslxzEIqwQ7kNvwE4wwiW&_nc_oc=AdqHWkcxsNqbFEr8rHYb1xnwHaAiVTy_k_mF40cK0huao1-TfugR_LnAzNgx8JECJu0&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXStSkaPKT8GVBYIaLVuIFUjw9gK2pZDBafpbCbm6zueA&oe=6B2E74E6" alt="Cat &amp; Dog - 充滿文青氣質嘅書店貓店長" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8MFwZSvA6c/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/670122019_18221928961315095_7185536132387574755_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=nW-M9b4gOT4Q7kNvwFM-ZTN&_nc_oc=Adp0XeEOLEv7QKkRkZBDPpjWUWOTwFdPcxfSo10c8WBvy7BI8LQEpoLu3Xx6WZNX0Oo&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVm9RxMdCP8KCMamECg6QCNtDw_P9Mw-iD9MVuk4Dp_OA&oe=6B2E7A67" alt="Cat &amp; Dog - 喵!你揾我呀?" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8MF0M1vCkn/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/621678829_18093492760955482_6727313002412642510_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=-A4saGLNZnAQ7kNvwFq6v7t&_nc_oc=AdqyjL1UaTBVavv80L-1KeV84MxbryR641XgR0WT9evnGcj1jsmgxEouydSvILwY39s&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQVJ2D0eZxBDJhf9r5Vrd_901qp6Lu0AxqKsTG4-AonGzw&oe=6B2E71AB" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8Jg9J-PZfT/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/670961561_18192919204362588_6540244779344181802_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Y-A0zPTeEcYQ7kNvwEqml6s&_nc_oc=AdpSzzKRhSdPUWlgM4ZqrrIDEDXp9Sy9OyDpLHXMUrN593gnvDUWt8XJgXSL833B-jU&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVGCI7gCwaq1Pvl_DGR0-GWo4CQ5Yit8-YyQJmKp8YkvQ&oe=6B2E7386" alt="Cat &amp; Dog - 尾圖: 打喊露你都影!影咩影!" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8G8JVQvZy8/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/656513415_18164132599417519_4512688693187708829_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=4trBtpiX-EEQ7kNvwE-oxx_&_nc_oc=AdqzPmaFJLaauryy0-23GxxbBwJJmeRjpzmYHcWnQOt7pkSyiugBgNYx3QM4gINSodE&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWJ28--uhZg4MSG3PgrFxIfhbURziZyZRph9Ray28fesA&oe=6B2E813D" alt="Cat &amp; Dog - 你好,我係一隻返工返到好攰嘅貓" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C76EP8rvBFW/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/655198484_18045963656539283_5402051506991659045_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=N1Fa8GCdEQUQ7kNvwEWSfIo&_nc_oc=AdqE4AQu1gH5Ct4k5VHFq3-69hxbIsikRFpepiWrWsp4X1S5QFb_UT8hvv3eR9b40dQ&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUrS9AxuFv0mPHmNG5F5cvDTUkqJZdb4MopwvQz2fx0fg&oe=6B2E880B" alt="Cat &amp; Dog - 📍佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8BypBmv6G6/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/654108855_18131539018533076_5729113359171999498_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=vD7p3NIbekcQ7kNvwF0lcDY&_nc_oc=AdpqypAp5oPk4qLEzkgeUypEU80LTR7QhEAXHBSAz-UGbjU-s8YNHDZ3BiVfY7Na9YQ&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU-W8u7bkjStMBcC_QmkxdrND4LPKeMLaHjxI4zA7AaeQ&oe=6B2E7C5F" alt="Cat &amp; Dog - 📍佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C7_N2ukP1bd/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/654036878_18089346797270401_8457987480039071134_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=U_W49JRiQUkQ7kNvwF357UI&_nc_oc=AdoeebIkOVvakJZiO8fZ5GQ8TuNFI6D5-Wdqdtz6cC67Q0YbmAWXJgH9VCyfNBu0Q44&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVIa4BBaoVFCFh_1o7-cOS_dvVLCgqRy1oxH2qIMtnRZw&oe=6B2E5D43" alt="Cat &amp; Dog - 📍油麻地" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C76ENFxvItZ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/649244091_17917735047126392_3783562969884536288_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=FP-4OnpGSyIQ7kNvwFO97xZ&_nc_oc=AdrGRp87L25KplLTTNbZk4N1ABuzHEmvYqtQ4JRwpUItpA0bgdUplcakmlhi5wmVSp0&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVzxtm7Lha26K2UvU37IcOElOqoVxTMDrUMd4yfc78buA&oe=6B2E59D1" alt="Cat &amp; Dog - 📍佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C73gAzSPcME/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/624892430_18086009711127821_8561853120100273172_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=p5WO9BdmFUQQ7kNvwGzpJJd&_nc_oc=AdpCMnP6tQUpHNpmKdPfL11JmeQ91e70LrTtrApgy0Oq5ktV-xXBtEQlZ_V9vE9uNT0&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQX_hwQpX4AfDR3e_dkQ7PhK0RWmHeU52ddAgNnqEJTkxw&oe=6B2E5B35" alt="Cat &amp; Dog - 📍油麻地" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C706pISP-7w/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/656572462_18100338391749014_1548830845519091951_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=WGe1LB2QpucQ7kNvwFIH7gP&_nc_oc=AdriwCaSfYASmjQRLK9-Ek1AEGdIlL_0gr3_iHXyNyqJ1MxYzvdv10blR_iuFur1T9o&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXCcZ0k2MXi7HGHuAtGR0P2oiZAMLEuwfy_-TZ3b7Tc0A&oe=6B2E7748" alt="Cat &amp; Dog - 📍油麻地" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C7yV2mXvuEM/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/654525442_18086399699193494_299804921241599888_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=AUk6RsVGkigQ7kNvwHCskzL&_nc_oc=Adp_L12bvfAYrtaAj-XQKXPA1aZ1dARw1Nwvoe80UMtVwYA9QcwIMjY7LnEySB0u8yk&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX4mvJOXxxU1FcY5c0xPjyEn4F72DfJKgUHZObZCfJZNg&oe=6B2E6B6D" alt="Cat &amp; Dog - 📍油麻地" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C7vlocuPL9g/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/653695968_18137470051507863_8844897974009044261_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=N9zBb8w6aVIQ7kNvwHzdQKL&_nc_oc=AdoPnKFD9TBWxsTxP9SplNX0CPlJw3rM0br0u9OM6sRndZMF4PAQR7Q4j_t5bDroZjs&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXENKr4Vcqqz2hEUUuYWvuoYx3aGb38PHfzWnqaDwzYXg&oe=6B2E857D" alt="Cat &amp; Dog - 📍 油麻地" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C64GpMePwyj/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/626367350_18410494720122363_4892726261196973068_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=FzadcZ9SO5YQ7kNvwEGdwvb&_nc_oc=Ado_llOq_WnlO3Wqn2rGDG56cWnemLAbRbl4HS9o3a3cVYdkYKCMERZl_JRNckZ7CtU&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWXkxTj60D7--jlLKx1KDEqtdXhMtypGjaWD9WqqxNIsg&oe=6B2E8519" alt="Cat &amp; Dog - 📍深水埗" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C64EPj0PKdG/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/623578402_18069657854411334_4067131787232530746_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=hzrCbUXWCjoQ7kNvwEDUoii&_nc_oc=AdqONIrJXjNUQvtFGUD_uYrps0RtDScyEvbn7hpUw24SIkHqD0Ov5BQENPIN8giuQ5w&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWzafW8y1Lil5Rx_0TpgyYEKE6fTq0F8MOZr1mIn4bVmA&oe=6B2E5A73" alt="Cat &amp; Dog - 📍 深水埗" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C61bIYwPLNJ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/625010709_18054871223678182_4421649725192638974_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=xAK9eM9w1lgQ7kNvwFxWglW&_nc_oc=Ado-Gt2tHIBJIAqaOSTqUgWbCgpwLYlPI0ZyN-oHFOAlUXnRU9rAjFwHrGugHblOXsE&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQVR7b29JTzm1o_uavXC02oYNDduJgiupuKKW8vfN7m__Q&oe=6B2E66DF" alt="Cat &amp; Dog - 📍 深水埗" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6QRT4gv01H/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/630058104_18405915904131678_784902320371201436_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=M2uKkVIcOzIQ7kNvwH-5hqR&_nc_oc=AdqtEgmJgrgzLYGYx-JUFuZ8pyXTpv3YrNfoQuCyxgWupZeVEm6yJ_aGbAbtLb9XzBQ&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQU1hdeY21gph7-0y654N3ZNQq1A9c7yXt6ZDz_Xfapi-w&oe=6B2E7167" alt="Cat &amp; Dog - 😴😴😴😴😴" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6QQ8kZvH9u/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/653648711_18085582084995621_1118070548886184348_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=p4uB4VWbAtAQ7kNvwEOEP87&_nc_oc=Adrmftoy2KnXLwnfulc820tkwf1oFjBEkat2snbwl9r_mMrxGlu2LmVJeBxPkmVKGDI&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQW7d841UCut3l_ZpAebE6i3UPr8Fj7Fq52FtD6NJacFGw&oe=6B2E74DA" alt="Cat &amp; Dog - 我晚晚都會係呢到等人請我食零食㗎🍽️" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6L24KwvdZF/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/655613592_18086300297249326_2556285978083426067_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=xJTkeL9TwJYQ7kNvwEg0gT7&_nc_oc=AdrW5ZqvDLttdhuWbPlyYWA4EhqJI51R1f049ciP19MegAaQmmw45P5Xsqfw54xmSlo&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVocqf1teQTb25OSfMdOO_x3_CCThSO2moQlGrmPS74Ng&oe=6B2E56C2" alt="Cat &amp; Dog - 靚女貓貓model📸" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6BRmGzP7K1/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/619299613_17938545633113150_5056150543916116122_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=iR5xnH-d410Q7kNvwFxZgZL&_nc_oc=AdrTs6R1WzqO3-1c696GNHeAXJM8XPMWIwZg_UzXyAheW8pJE1IHOY27BC7c4BvPlo4&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXYZxc7Jl1lLPRoqApBD81a6n-KrBTXqEignw8CaVIfrw&oe=6B2E7E85" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6BRf85PjmR/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/621343634_17973793301830469_8179311483517529320_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=-pKMdMx3neIQ7kNvwFxGjT5&_nc_oc=AdpSZ_LPG6FoHb1keBEmfhZaHzpota0ki53A_N3Sjs4T7Lvf29D7FbVwh4QgdhYkqJY&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXU0BoZRzgdufV6qf8qCQN4AYSvW2M0xQRC_VhSh-CwEQ&oe=6B2E591B" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5_QUFWvs8X/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/622925180_18080347370608455_6495806577165256780_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=YZEdYroEmXoQ7kNvwGoLaml&_nc_oc=AdqCdPrczNvwTNlFHu7pk5s1yWLhWZFaHsNzYU77wGRUF_X3KfvdYL8O5gKqknqkXA4&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQUnPmXSrAmXAYSWW1l_GIAZK_GPvonDKjEaYiHV-nqayQ&oe=6B2E5EF6" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5_QMVtvO6t/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/669923159_18452805772128635_8128464914807543975_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=mVspCL4XmwoQ7kNvwE3-WjH&_nc_oc=Adp0NYh7Kn9PB_wMm-DaaDCxiMhsLuHSOBRm5ee9cv4pYyHhULmxILv8zKiGZOfHiMg&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUc2FBHNVXECzr0Zodq4ZBSRPTBVKErMv1i-tHxjNcEFw&oe=6B2E6007" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5_QJMRP2IR/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/656452023_18116712724573858_9035611569315230758_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=l8-KL1dHrc4Q7kNvwE92ds0&_nc_oc=AdrJGslZ-wsD63IWO6pvJbVkKEV8erHDIqZSCCCHOabgoEfhsUwumT5XiZMtQSZAps8&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU1_pgZGi84Zq_nlB0T8eSo_SLtEHhnxApftJ28KHuJYg&oe=6B2E56D1" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C578hAAvQcw/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/655133877_18079488326457162_7054536412257696539_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=DoK85UfKq8YQ7kNvwHV2MQF&_nc_oc=Ado8vkFAb44YV97UR9gqGjkYXFuXWGf3dhEaUypaJ7qV7Xk-6tKCZyymu8V5GsD1v48&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU5S8-j7q7xKdU5bjjMaeqIwCyNDTDCdkKBDG1lWZ8--A&oe=6B2E64AB" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C578dD_PaT9/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/650430428_17948573325103359_7658669000586778681_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Hcha2LKgzkwQ7kNvwHTSUL6&_nc_oc=Adq_yrddb5OZ0Gdo-6HYU5uc9y6zgAywg9qPsqQEeu9csufEuMMMD1kAd8OIbePWCLo&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQULkiu7FPYMop8mbrniG0B1kIxDdO6rU6A8DCPfTomY-g&oe=6B2E6ECE" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C578YPDviWS/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/656735529_18102696338487428_4953680026278856788_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=wKyr37-a1xIQ7kNvwGakqyM&_nc_oc=AdqYjpFGoqYsdAAt5gHGFnXx-eHIqTfWyuJa2g3Fnhwe_z2JGpHluEZmhJODcSCUXkQ&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVh5eJpfYGlMGowaC0sKWQmi0Dqym9JoWIPXBZMdabQmQ&oe=6B2E6707" alt="Cat &amp; Dog - 🐱訓醒lu~" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C56ActjvKXo/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/622483768_18084157445232520_5630590052726998288_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=zVESIIUh_rUQ7kNvwHLRXln&_nc_oc=AdoMOe4TtIQLmmmKNXzsWu52cwpCMWDbC7r2WDJdSqF4r7T-MElaXaiKRgnY7kSpC38&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQVTeY_tKEECoRs1y3qwUrpfYcykaNBz03XTTd9tjkWT1Q&oe=6B2E53CC" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C56AYsKvmr5/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/653375282_18077126534568295_6717292837945996889_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=JeU3FL_gAWsQ7kNvwGlv_KJ&_nc_oc=Adq8Am9kkJw87Gw2kDg7tGbOznKm5bTKyovlOS3X-sfUCU8wGTGAIoFBymE5PTiFvrQ&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVBljU-oGzx_7R-fMMLKtwe6RfP_w-Y0rl9409kB3v7YQ&oe=6B2E6349" alt="Cat &amp; Dog - 📍 佐敦" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C55_cLFvXa_/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/640178260_18573519883027269_3954324797369956683_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=MEGsbyu8Y9gQ7kNvwF7TQMk&_nc_oc=Adq3k_BpAIjwWe2Iha4irVs0kvZmpudLijyI9rbb5C0dzdh40Vjm_EILkaC8TyiEXbU&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXElxAOY1ux28WQBvCl9Kfwj-5tH00pSZNPwnr4uxVfRg&oe=6B2E72DB" alt="Cat &amp; Dog - 📍佐敦" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>
-                    </div>
-                    <div class="gallery-category" data-category="Bee &amp; Wasp" style="display: none;">
-                        <h3>Bee & Wasp</h3>
-                        <div class="gallery-carousel">
-                            <a href="https://www.instagram.com/p/DLZXO5oTCII/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.75761-15/512311500_17903618316197794_4860087761035273634_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=xrldHBs-_-EQ7kNvwFOYYh3&_nc_oc=AdoBEZlYH1qzYy40foj5qiVT-eqfNIIXmQT8f_XclCf1pIHtHCcpb60wLdq7N64CPVY&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVJufDlKTuBidj_JOzjybO8mB2x1gvJh79_A00yThB3EA&oe=6B2E71A1" alt="Bee &amp; Wasp - 黃紋泥蜂 Sceliphron deforme" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DKmmRq0z5f6/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.75761-15/504244262_17901307098197794_7050493643660051005_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=5LnUPRgpqaAQ7kNvwH2WdWF&_nc_oc=AdrYWds0wIONeWIPAMq6khx7bInFz5KxXmYLHFDRRYsIT172i_5KjFPNtXd5jGcHQHY&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV-T2LyDgCgqlGAADbD2dzCVcHV00WGhXlYyjjI5Ih0fw&oe=6B2E89CE" alt="Bee &amp; Wasp - 橙頭土蜂 Austroscolia ruficeps" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DBa386lzKIU/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/655219063_18090862970143816_9146085101943400373_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=UD-9dd0AtCYQ7kNvwFtc5aJ&_nc_oc=Adq5wP9DU5HJGgV9spov7M63QEthzFdArehl8Vf8zs0wC0K2gM9wCufO51ckioMbikc&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXKUn6fo-nnJRSsowKHTEG941CG5TAfwVsA5q_ll_sTBg&oe=6B2E552C" alt="Bee &amp; Wasp - 銀毛泥蜂 Sphex argentatus" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C-IB9X2T9GL/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/649672793_17921914995254257_5963829164720092360_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=5Yg5wR_XL5MQ7kNvwHnGLNV&_nc_oc=AdoVvWzVUTyVcRPMHrYUoSkm0KmAC2j4hdAjxGVgz2sZlaArcHFxAMQYso9KsgcXDlI&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQV2qEr1JOQdziRKIVZgakekrMkXqgGQHCM0fGW4CkIyMQ&oe=6B2E771B" alt="Bee &amp; Wasp - Nomia sp." loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9ZVrMVzvKv/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/623649765_18092194243950610_5075380287468048558_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=8Cne78Ni3KYQ7kNvwEejycu&_nc_oc=AdroRzcgzhPwY9020_frrPuBZzG0_1AMe7wtPV-4Y9NsGgc5rsANPQOuFED-cbS4BtU&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQX8nHdDP90LpRuoPdlzO_BBf-Rop3BVOzMHTvPwysQTWw&oe=6B2E6FF4" alt="Bee &amp; Wasp - 四斑土蜂 Scolia binotata ♂" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9UMCRcTHKb/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/658727547_18074881487404020_7588338055635890177_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=IDdHRdpS174Q7kNvwFlGKIE&_nc_oc=AdpCL6EURGBGMkke1KBtaKv89psMlF5YaBBWUFXrFadr8p1Dy0iHE-cZokmilXWCqDs&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWfI8TEi6cyeYMnaR8Z1LAQ-fj-Ok0gA1TSqRT74klEeA&oe=6B2E8871" alt="Bee &amp; Wasp - 🔎 應該係.....節泥蜂屬 Cerceris sp." loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9RnMwuzJHC/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/650915328_17999694392864010_5639557331878038208_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=yTfqlVBGsIoQ7kNvwEcXBVs&_nc_oc=AdrKxUpXsMqYX-C_BRN05CImMNRTDyujIGlyWNpq7K6PQjsl15L6BqwfGiyoRhCoC0w&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVM_U11NsDMmNUJAF4ZFunRAazTFse67E6Exj9uGYu5OQ&oe=6B2E64FA" alt="Bee &amp; Wasp - 彩帶蜂屬 Nomia sp." loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9PCdyjTWjp/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/655450304_18086865671189707_6784679381621845972_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=zOlkbO_5l1MQ7kNvwF2kDlc&_nc_oc=Adq4WQNHIFyHY0214g0K6i6kDY26CTUGHZUUVj8VQGaOu13AvSM2JHkyAYKms3wIJB4&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUerxvGbBFD7P22EYwttV666Nh1ymH3odN-egXcjKAD4w&oe=6B2E7680" alt="Bee &amp; Wasp - 🔎 無墊蜂屬 Amegilla sp" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9Mdo-yTJiq/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/624841708_18039537863732422_806665600621908416_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=WvMJcDeifOUQ7kNvwFYms_v&_nc_oc=Adobwj-H5B8HJ49EQVVmH2mf5S-ZRSZuXZCiKX51oCPnb38w_BO6HQM3S4b7tpHer30&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWhY37CQl181sUP24ifSnygO-OVRaxsEOv5DIT42FMqzA&oe=6B2E73C2" alt="Bee &amp; Wasp - 孔蜾蠃 Eumenes punctatus" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9EvPf3vgpb/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/654018206_18059931311391701_9136072044832449745_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=9BxETFeG6OkQ7kNvwFM_u6I&_nc_oc=AdoxWNo-R4ck95Vp_RwC1TDEnZb0vPn-hYJ0msjqREknonoeYP2PqCPseSJhGV6k140&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU_CJ-SoRri3BG-Ku5ewfrXbBG8K4Hq0CA2pwpbhL9wVg&oe=6B2E7CA5" alt="Bee &amp; Wasp - 🔎應該係....炫長腹土蜂 Phalerimeris phalerat" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C9CKf1svkHU/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/655959393_18093922177872746_3484346588848914551_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=li5E3N_KY1YQ7kNvwEKu5gk&_nc_oc=AdpyaSG7wQDXDnMxSxGtpAP6UPYuAKvuVuB6FipbwozJH-6iYdLPdLpLtHl-DN69xz8&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXOx9uJ0hjoqnrJ9-EeVEr5R9gbIwFY1CMbFeQqPMV02Q&oe=6B2E65BE" alt="Bee &amp; Wasp - 🔎...." loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C86cDycvd9X/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/623093163_18035470250746072_4334823928710283504_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=sU3Jf84HVD0Q7kNvwHch0xp&_nc_oc=AdpBkDU9ZUNuCVq6g_1wugdkceohBS30mB7uI3Ay3POO_jntxulKPOthDPn9uSDBg4U&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWoVhuMTdrskx-8oOrfHJcNPqTQwed_uUzjrAoMk1qnHg&oe=6B2E727B" alt="Bee &amp; Wasp - 花胸姬蜂 Gotra octocinctus" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C81ShVlPaLK/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/649974644_17914301088147023_651473470490958433_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=nvMqd90uf6oQ7kNvwHPr5yY&_nc_oc=AdrKt-mMlOQNds0MRxq2q-UzuNfrtMcvMEf7gC7PhXWopLHH34GFuEMGKa124c4D4WI&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVZ3AscrvZg6zaoBq5Kb8u-9WKtrPDPROrjPNpvIrm0bA&oe=6B2E88D8" alt="Bee &amp; Wasp - 檳城彩帶蜂 Penang Forest-Nomia (Nomia pe" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8tkEGJPYZ_/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/670520745_18095515052113263_5411828985428617295_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Sih3xW8lVBwQ7kNvwH34yeu&_nc_oc=Adqfz_FF-0euPLsnEkBS3gakmLgEnjxS1XEYbkSCzNDYMQnJxxKxvZloS5hymYJLt2E&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUNC3gbZLca05LFFjxOM-nXUaK6HkRmXJA6WJdNNHsg8A&oe=6B2E794A" alt="Bee &amp; Wasp - 📍灣仔; 公園" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8q_RtSPbKk/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/648960065_17945359542129334_167902187652546859_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=BF8f6r9AonkQ7kNvwGAapq1&_nc_oc=AdqCTmriXOAWxPEaOJ3WSmri6NdaOnIeojs-_SGOISkNweXhlIZVG2iHjJoTfwPfWZE&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVcK2qsetwuDpLtRCDCp0E4BV3_vubI5HHCN4_EyQS1iA&oe=6B2E69AB" alt="Bee &amp; Wasp - 📍荔枝角; 路邊" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8q_Vx2PRPe/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/657769220_18125695453571497_4623768029312595594_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=_jWj99cIGJcQ7kNvwE3MJs5&_nc_oc=AdriWu45Mv_AHiBJ4pgOTlJ3_Jr_i9rWkUuJCHW2gUYGquD_nC1DwTJUYUterpsNtVg&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUHrP5JOheMNx3DUHEGMv6gYG7IeMionzBQCerGkpQhvQ&oe=6B2E7E1D" alt="Bee &amp; Wasp - 📍佐敦; 路邊" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C8l1wzJvnr8/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/653401657_17996681936869586_3934700578633952116_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=0eFtxaJBGdQQ7kNvwGJ8o9l&_nc_oc=AdoBfENeypRUBnH9miZXkJZ452pVbQQhiMgxxbAgHtWHpxMPueaZTZRO852XSoceGpw&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQW7KxuH1e9EFfWin0GJ_C1jmlEy63OaAe47CHV7NIHTjA&oe=6B2E59FF" alt="Bee &amp; Wasp - 📍灣仔; 園圃" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C7qpR2rPT-n/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/655912391_18081706802059494_7398410057560788707_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Wuqs9yuiq0QQ7kNvwF7__Y0&_nc_oc=AdrgJfYWIDlMImq49PA2GErBdzAqVOyZk3sS7EMVODJ3V8GcfTYfyp88gOBmFzHjMvE&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWil3CTx-8IX_pASwGyIAMZ5jvlaXyF5_DC6Xfu8hRSrQ&oe=6B2E7BFA" alt="Bee &amp; Wasp - 大華麗蜾蠃 Delta pyriforme" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6aMYLivp0k/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/656127698_18147729304466749_3349176941388493121_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=pxRHpHZYqY4Q7kNvwFo01SH&_nc_oc=Ado1OO-WZWex7BZWPnOqAwRt_zQqBnnRWvqpGmZl-NajMTPdb27uTyVqYXQiBHdMpcw&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWZIg3BB8PhcFgKlrLek1rlM5_lwbplAHY125Qg9j7diw&oe=6B2E6D1E" alt="Bee &amp; Wasp - 檳城彩帶蜂 Penang Forest-Nomia (Nomia pe" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6XeKgwvkS4/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/650741142_17989961501776136_2823897598737978837_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=9YQ2JEyxxWgQ7kNvwG2OaRP&_nc_oc=AdrWmGiyJv_x3nTSPmUoabwUyZYhBmeLs6SCVuornXUr2CtaJtosSMO-NMNqkWWrr0w&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQU8F0W4LJeJmu3mQ8rbK3XOKeDZ80ASmluFPPWQYCXVrA&oe=6B2E8ADB" alt="Bee &amp; Wasp - 🔎Lasioglossum sp." loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6WJhYrvZrO/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/652649305_18070014296249833_4040004094800099648_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=QjCIzTJV7s4Q7kNvwG9D_wW&_nc_oc=AdqocK9wLaoMjeMUaqsrmaLXPfXxs7pXqS6uavzC7gbpUzy5PbatCLqSbods5e5O--w&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXktfL6ovmVmgYyL3ffvYY6tXOxqabJSJ8d_ZyyoW13Gg&oe=6B2E74E4" alt="Bee &amp; Wasp - 竹木蜂 Oriental carpenter bee (Xylocop" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C6JFe1Xv9ot/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/655205791_18061697759655045_499911002396842672_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=tHI4Dqxbwi4Q7kNvwEMLhn4&_nc_oc=AdqTdmIJYJzk2xAUBdRwTUg94h_sTCZJa5Q_sOL85ztU_onacm0AH7-tlksroFvvrDQ&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQVy0FyRKFH1mzbgerUQntRyC-5VFYTCkw-Z_zfArl3cfw&oe=6B2E57BE" alt="Bee &amp; Wasp - 東方蜜蜂 Eastern Honey Bees(Apis cerana" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C50GSQ0PX_W/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/624310873_18068349764196442_8434435172393425298_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=DLXeiirLiVwQ7kNvwE5rKUc&_nc_oc=AdrDPssnWR8wjb81_dIVk182aEMx-zmD-MaJSWAa49rjbZuR8Sqh-Ihl_8tOQqtjRc8&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXL8Mcp8GtZ738XIgHiZ3vBr-s4YTgunQiQaOfbajQgjA&oe=6B2E73D6" alt="Bee &amp; Wasp - 射干 Black-berry Lily (Iris domestica" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5yFkbRPrN7/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/653691711_18057007256697836_5808828872502514988_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=vM_UX2FKLeEQ7kNvwF18o_B&_nc_oc=AdqhmapRW5Hp-s8-gUYRPrZtqshsJmLpnDKPXpqZlamf_9FLc5EOj2d_p7pNM6IcsdY&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQW63L0lLrIUQ7sFU9JNx5cOW-nYUXcVvcD68S_hntiKPg&oe=6B2E6CC2" alt="Bee &amp; Wasp - Bumblebee" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5yCgE6vjlk/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/654738726_18085030802012291_2114131334180775364_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=XVi6kbmBwcoQ7kNvwEnCl_7&_nc_oc=AdpKAicn2jDpSNePi3FJq2AnHWHD4ou7hgB76XLd9tN6PQbxpJPOYoDdIf3_W1Y5T2Y&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUX2wYV1MU5GuCMcutQJav-tufr4l8IHqi2USiz6bhkIw&oe=6B2E6202" alt="Bee &amp; Wasp - 銅翼眥木蜂 Bronze-winged Bamboo-Carpente" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5yBjCavJj4/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/662593009_18047380445752148_5703669021609093295_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=LzFp_V9zHS4Q7kNvwE1vTNX&_nc_oc=AdocCV9Q1TxMCRgu1UKqVgjk6sbPdYnxW6Ndlg_cAR7yw8F9Fo8L08nj8gC91r8q2yw&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQW-6AIhZ4ElraMfVIUgNePQrQ76q34sOwBWOsXNp-gZug&oe=6B2E79B0" alt="Bee &amp; Wasp - 竹木蜂 Oriental carpenter bee (Xylocop" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>
-                    </div>
-                    <div class="gallery-category" data-category="Butterfly" style="display: none;">
-                        <h3>Butterfly</h3>
-                        <div class="gallery-carousel">
-                            <a href="https://www.instagram.com/p/DBYSSaLTU4p/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/623931711_18079203941199255_1822203425869441469_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=p3PWvN8YElEQ7kNvwEsmLxG&_nc_oc=AdqhdP7aZ0M9xwfNeGEhz4GIC7rG2WnLIIlIC6WTJPpoc0BUDEuRWnRz15mM5Vf9Sz0&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQUppS9KPUBfClVbk_gnBJxcFsdlQwHLxPyf3AiLi3H0UQ&oe=6B2E8ABC" alt="Butterfly - 曲紋紫灰蝶(Luthrodes pandava)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/DA0HgYGPEEh/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/618025702_17884098255333882_4242007986434227182_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=la6lvMKxhrMQ7kNvwGxEFSf&_nc_oc=AdokKCT9-i5vVKxDWDAfQmnFBKri8m7b--h5r1XHjeRHNSed79BuhbzWoulkLiRLi_w&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=jJPA1pVopNCdBVyogSdNfg&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXm4OxL1fcAeaoWYrwyJEATkrwlGSv4nc7m_7Xajl3-vA&oe=6B2E6FA8" alt="Butterfly - 金斑蝶 Plain Tiger (Danaus chrysippus)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C83wxt4P8yZ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/624755397_18093271597977174_3808679228818259157_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=4MDMBjnqb3YQ7kNvwEugSLi&_nc_oc=Adq9IJvUcVqxr12E-HmtJPMVaPqe-wudO_eIdImkgpd5NoABiiFyU2K_pBsWCGAPYsk&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQU60enkgdom1vxMp7M_EK9B2gYqxQchvDti3vJ6COPQfA&oe=6B2E58CF" alt="Butterfly - 擬旖斑蝶 Ceylon Blue Glassy Tiger (Ideo" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5yADIDv0xM/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/657940334_18430720267187580_6752692452755100749_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=IlPVsPDbzcsQ7kNvwFDg-09&_nc_oc=Adp_sqYdRj7RGN7LoaC8fjlkeoh9gusoXMzW_igot5B0vITq5fqHXxPHOTEpq-l6TNI&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQX8Fu3ZpkO5ak9KIkGB8d1SXqXMF4YRjPCOkeE_ceO-gw&oe=6B2E6823" alt="Butterfly - 金斑蝶 Plain Tiger (Danaus chrysippus)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5xrA_4PV7F/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/625094566_18141397027424287_7907619138183955922_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=qrNDHDY1xF0Q7kNvwFRitka&_nc_oc=AdpZ12xHtFTvZXetithLf3qKplS8VoxrHJ9L7v9oWqXlbVgmPFzJGaiERMhx8LXts2k&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQWRjUFHpolgPaVKQgarqslt_7_PU14h2EK0rSt0Er8VBg&oe=6B2E5D4F" alt="Butterfly - 寬帶青鳳蝶 (Graphium cloanthus)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5xqhHwvYqf/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-2.cdninstagram.com/v/t51.82787-15/650817911_17950307591961967_2589971644148149887_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=qxHl8EGFroAQ7kNvwH6JaNk&_nc_oc=AdqBv9n-qMJFXTeHq2rzGsuNOXgQK83x0Zmx7-_bhnlyM7bY5jrJE-Czb0Dkl_0AS9U&_nc_zt=23&_nc_ht=scontent-iad3-2.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQUm7KtNy9AcybLGoTXUaTN8UmvB5alcXXoWcPIbdAR_eA&oe=6B2E75DB" alt="Butterfly - 青鳳蝶 Common bluebottle (Graphium sar" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5xp-ZaPIhZ/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/623165786_18067166636198740_587532717926906462_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=r1_3cQI8SvYQ7kNvwEQ552h&_nc_oc=AdqYw1Ge_-jk3i3F8jCLf-3ntEZrHDkn-iMoYOpoXYQHH_5sMFE-bECvyqAaV_OWO5E&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQVuXQ8yk45JjYGw7fv0zWGwnLrYMGx95QnxIEaot7DoSA&oe=6B2E6CFC" alt="Butterfly - 統帥青鳳蝶 Tailed jay (Graphium agamemno" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5xmh9PvYlO/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/626273356_18081893363584350_4198271023624400873_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=cKxobVd8dHQQ7kNvwG8TQ9h&_nc_oc=Adr0WUC_1Yhc5___AU_12NsIP_jtBSQQNmR0OrfpGD_hV1-5_59keMgOCmUOo7T58s8&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlAhUKLDwVChUCAAAA&oh=00_AQXyEuxUs7k-Dithz35__ptzP9vp_iYXgDSMXtYHbnPO5w&oe=6B2E7A12" alt="Butterfly - 波蜆蝶 Punchinello (Zemeros flegyas)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5xjdH0vGDP/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad6-1.cdninstagram.com/v/t51.82787-15/653515755_17970891701865282_2132393845121787610_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=urcyswa-FO4Q7kNvwFZnvqH&_nc_oc=Adreq1iJEu-m_E2Ryh3mSBnuyOE618SrCD19HjSwjiG0kpfQnW9Hb8Ln6zLJg8K38_Y&_nc_zt=23&_nc_ht=scontent-iad6-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQWRr2aG8frzzizBEXCUBWs4OAfq5n1PD2-kV9aik95r8Q&oe=6B2E854B" alt="Butterfly - 蛇眼蛺蝶 Lemon pansy (Junonia lemonias)" loading="lazy">
-                            </a>
-                            <a href="https://www.instagram.com/p/C5xighMvFcU/" target="_blank" class="gallery-item">
-                                <img src="https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/655916782_18122608933592952_8627814230075558597_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=nDEJgplLxaUQ7kNvwHHDDdd&_nc_oc=AdqpcQOZLgABwn5y2DwSNJzip3yQjzIk0tBqpWNqHzpfi3xnjYMoiX01wL63nbL8H9U&_nc_zt=23&_nc_ht=scontent-iad3-1.cdninstagram.com&edm=AFF3FJ0EAAAA&_nc_gid=WFhkWZN0ObqpX0ZdPCUHsw&_nc_ct=FQQlFBUKLDwVChUCAAAA&oh=00_AQXWB00tu3zwJxKrA63A4rKe1tl-VCEb9t5nTe5X50VYDg&oe=6B2E7E4F" alt="Butterfly - 斐豹蛺蝶 Indian fritillary(Argynnis hyp" loading="lazy">
-                            </a>
-                        </div>
-                        <div class="gallery-progress-track"><div class="gallery-progress-bar"></div></div>
-                    </div>
+<!-- 瀑布流照片牆容器 -->
+<div class="gallery-masonry-grid" id="gallery-masonry-grid"></div>
 
+<!-- IG_GALLERY_POSTS_START -->
+<!-- 此區塊保留 sync_ig.py 同步的原始照片資料，由下方腳本自動排入瀑布流 -->
 <!-- IG_GALLERY_POSTS_END -->
 
 <script>
+function buildMasonryGallery() {
+    const grid = document.getElementById('gallery-masonry-grid');
+    if (!grid || grid.dataset.built === '1') return;
+
+    const buckets = [];
+    document.querySelectorAll('.gallery-category').forEach(sec => {
+        const titleEl = sec.querySelector('h3');
+        const catName = sec.getAttribute('data-category') || (titleEl ? titleEl.textContent.trim() : '');
+        const items = [];
+
+        sec.querySelectorAll('.gallery-item').forEach(link => {
+            const img = link.querySelector('img');
+            if (!img) return;
+            items.push({
+                href: link.getAttribute('href'),
+                src: img.getAttribute('src'),
+                alt: img.getAttribute('alt') || catName,
+                category: catName
+            });
+        });
+
+        if (items.length > 0) buckets.push(items);
+    });
+
+    if (buckets.length === 0) return;
+    grid.dataset.built = '1';
+
+    // 交錯穿插各分類照片，讓 ALL 頁面自然呈現不同主題與高低比例的雜誌感
+    const interleaved = [];
+    const maxLen = Math.max(...buckets.map(b => b.length));
+    for (let i = 0; i < maxLen; i++) {
+        for (let b = 0; b < buckets.length; b++) {
+            if (i < buckets[b].length) {
+                interleaved.push(buckets[b][i]);
+            }
+        }
+    }
+
+    const fragment = document.createDocumentFragment();
+    interleaved.forEach(item => {
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.className = 'masonry-photo-card';
+        a.setAttribute('data-category', item.category);
+        a.innerHTML =
+            '<img src="' + item.src + '" alt="' + item.alt.replace(/"/g, '&quot;') + '" loading="lazy">' +
+            '<span class="masonry-cat-badge">' + item.category + '</span>';
+        fragment.appendChild(a);
+    });
+
+    grid.appendChild(fragment);
+}
+
 function filterGalleryCategory(category, clickedBtn) {
     const targetBtn = clickedBtn || document.querySelector('#gallery-tabs-bar .gallery-tab-btn[data-tab="' + category + '"]');
     document.querySelectorAll('#gallery-tabs-bar .gallery-tab-btn').forEach(btn => {
@@ -851,146 +209,15 @@ function filterGalleryCategory(category, clickedBtn) {
     if (targetBtn) targetBtn.classList.add('active');
 
     const isAll = (category === 'all');
-    const collageStage = document.getElementById('gallery-collage-stage');
-
-    if (collageStage) {
-        collageStage.style.display = isAll ? 'block' : 'none';
-    }
-
-    document.querySelectorAll('.gallery-category').forEach(sec => {
-        const titleEl = sec.querySelector('h3');
-        const secTitle = sec.getAttribute('data-category') || (titleEl ? titleEl.textContent.trim() : '');
-
-        if (isAll && collageStage) {
-            sec.style.display = 'none';
-        } else {
-            const show = (secTitle === category);
-            sec.style.display = show ? 'block' : 'none';
-            if (titleEl) {
-                titleEl.style.display = 'none';
-            }
-        }
+    document.querySelectorAll('#gallery-masonry-grid .masonry-photo-card').forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        card.style.display = (isAll || cardCat === category) ? 'block' : 'none';
     });
-
-    updateAllGalleryProgress();
-
-    if (!isAll && !clickedBtn) {
-        const tabsBar = document.getElementById('gallery-tabs-bar');
-        if (tabsBar) tabsBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
-
-function updateGalleryProgress(carousel, track, bar) {
-    if (!carousel || !track || !bar) return;
-    const maxScroll = carousel.scrollWidth - carousel.clientWidth;
-    if (maxScroll <= 4) {
-        track.style.display = 'none';
-        return;
-    }
-    track.style.display = 'block';
-    const ratio = carousel.clientWidth / carousel.scrollWidth;
-    const barWidthPct = Math.max(18, Math.min(85, ratio * 100));
-    bar.style.width = barWidthPct + '%';
-
-    const scrollPct = carousel.scrollLeft / maxScroll;
-    const maxTranslate = ((100 - barWidthPct) / barWidthPct) * 100;
-    bar.style.transform = 'translateX(' + (scrollPct * maxTranslate) + '%)';
-}
-
-function bindDraggableProgress(carousel, track, bar) {
-    let isDragging = false;
-    let grabOffsetX = 0;
-
-    function moveCarouselTo(clientX) {
-        const trackRect = track.getBoundingClientRect();
-        const barRect = bar.getBoundingClientRect();
-        const maxBarLeft = trackRect.width - barRect.width;
-        if (maxBarLeft <= 0) return;
-
-        let newBarLeft = clientX - trackRect.left - grabOffsetX;
-        newBarLeft = Math.max(0, Math.min(maxBarLeft, newBarLeft));
-
-        const scrollRatio = newBarLeft / maxBarLeft;
-        const maxScroll = carousel.scrollWidth - carousel.clientWidth;
-        carousel.scrollLeft = scrollRatio * maxScroll;
-    }
-
-    track.addEventListener('pointerdown', function (e) {
-        e.preventDefault();
-        isDragging = true;
-        track.classList.add('dragging');
-        carousel.style.scrollBehavior = 'auto';
-        track.setPointerCapture(e.pointerId);
-
-        const barRect = bar.getBoundingClientRect();
-        if (e.target === bar) {
-            grabOffsetX = e.clientX - barRect.left;
-        } else {
-            grabOffsetX = barRect.width / 2;
-            moveCarouselTo(e.clientX);
-        }
-    });
-
-    track.addEventListener('pointermove', function (e) {
-        if (!isDragging) return;
-        moveCarouselTo(e.clientX);
-    });
-
-    function endDrag(e) {
-        if (!isDragging) return;
-        isDragging = false;
-        track.classList.remove('dragging');
-        carousel.style.scrollBehavior = '';
-        if (e.pointerId !== undefined && track.hasPointerCapture(e.pointerId)) {
-            track.releasePointerCapture(e.pointerId);
-        }
-    }
-
-    track.addEventListener('pointerup', endDrag);
-    track.addEventListener('pointercancel', endDrag);
-}
-
-function updateAllGalleryProgress() {
-    document.querySelectorAll('.gallery-category').forEach(sec => {
-        const carousel = sec.querySelector('.gallery-carousel');
-        const track = sec.querySelector('.gallery-progress-track');
-        const bar = sec.querySelector('.gallery-progress-bar');
-        updateGalleryProgress(carousel, track, bar);
-    });
-}
-
-function initGallery() {
-    document.querySelectorAll('.gallery-category').forEach(sec => {
-        const carousel = sec.querySelector('.gallery-carousel');
-        if (!carousel || sec.dataset.progressBound) return;
-        sec.dataset.progressBound = '1';
-
-        let track = sec.querySelector('.gallery-progress-track');
-        if (!track) {
-            track = document.createElement('div');
-            track.className = 'gallery-progress-track';
-            track.innerHTML = '<div class="gallery-progress-bar"></div>';
-            sec.appendChild(track);
-        }
-        const bar = track.querySelector('.gallery-progress-bar');
-
-        carousel.addEventListener('scroll', function () {
-            updateGalleryProgress(carousel, track, bar);
-        }, { passive: true });
-
-        bindDraggableProgress(carousel, track, bar);
-        updateGalleryProgress(carousel, track, bar);
-    });
-
-    const activeBtn = document.querySelector('#gallery-tabs-bar .gallery-tab-btn.active');
-    filterGalleryCategory(activeBtn ? activeBtn.getAttribute('data-tab') : 'all', activeBtn);
 }
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initGallery);
+    document.addEventListener('DOMContentLoaded', buildMasonryGallery);
 } else {
-    initGallery();
+    buildMasonryGallery();
 }
-
-window.addEventListener('resize', updateAllGalleryProgress);
 </script>
