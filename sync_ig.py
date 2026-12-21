@@ -97,7 +97,6 @@ def extract_taxon_info(caption):
     if not caption:
         return "", "", ""
 
-    # 先取得貼文正文（排除 # 標籤與 📍 地點行），並把括號內的換行合併成單一空白
     body_lines = []
     for line in caption.splitlines():
         s = line.strip()
@@ -229,20 +228,28 @@ def extract_shortcode(permalink, post_id):
     return str(post_id)
 
 def extract_location(caption):
-    """擷取 📍 | 後方的地點名稱"""
+    """擷取 📍 | 後方的地點名稱（支援地點開頭帶有 # 標籤，如 📍 | #九龍清真寺, Hong Kong）"""
     location_match = re.search(r'📍\s*\|\s*([^\n\r]+)', caption)
     if location_match:
-        return location_match.group(1).split('#')[0].strip()
+        raw_loc = location_match.group(1).strip()
+        # 去除地點詞語開頭的 '#' 符號，但保留完整地點與國家名稱
+        cleaned_loc = re.sub(r'(?:^|\s)#+', ' ', raw_loc).strip()
+        return re.sub(r'\s+', ' ', cleaned_loc)
     return ""
 
 def extract_country(location_name):
-    """透過 OpenStreetMap 自動將任意中英文城市／地區轉換為統一的英文國家名"""
+    """透過 OpenStreetMap 自動將城市／地區轉換為統一的英文國家名，並將 Hong Kong / 香港 獨立列為 Hong Kong"""
     if not location_name:
         return "Other"
 
     loc_clean = location_name.strip()
     if loc_clean in COUNTRY_CACHE:
         return COUNTRY_CACHE[loc_clean]
+
+    # 優先判斷：只要地點包含 Hong Kong / HongKong / 香港，直接歸類為獨立的 Hong Kong
+    if re.search(r'(?:hong\s*kong|香港)', loc_clean, flags=re.IGNORECASE):
+        COUNTRY_CACHE[loc_clean] = "Hong Kong"
+        return "Hong Kong"
 
     query = loc_clean.replace("惠洲", "惠州")
 
@@ -859,7 +866,7 @@ def update_html():
                 loc_cities.setdefault(country, set()).add(city)
 
             country_cards = []
-            # 將有明確國家的卡片排在前面，Other（一般隨筆／#urbanwilderblog）排在最後
+            # 將有明確國家的卡片排在前面，Other（無地點隨筆）排在最後
             sorted_countries = sorted(loc_groups.keys(), key=lambda c: (c == "Other", c))
             for country in sorted_countries:
                 sorted_p = sorted(loc_groups[country], key=lambda x: x.get('like_count') or 0, reverse=True)
