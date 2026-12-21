@@ -228,17 +228,25 @@
             .custom-scrollbar-track { display: block !important; margin-bottom: 10px; }
         }
     </style>
-    <link id="dynamic-favicon" rel="icon" href="Image/stickers/sticker1.png">
+   <link id="dynamic-favicon" rel="icon" type="image/png" href="{{ '/Image/stickers/毛墊蜂.png' | relative_url }}">
 <script>
   (function () {
     const stickers = [
-      "Image/stickers/sticker1.png",
-      "Image/stickers/sticker2.png",
-      "Image/stickers/sticker3.png"
+      "{{ '/Image/stickers/斑腿泛樹蛙.png' | relative_url }}",
+      "{{ '/Image/stickers/毛墊蜂.png' | relative_url }}",
+      "{{ '/Image/stickers/花姬蛙.png' | relative_url }}",
+      "{{ '/Image/stickers/花狹口蛙.png' | relative_url }}",
+      "{{ '/Image/stickers/花細狹口蛙.png' | relative_url }}"
     ];
-    const pick = stickers[Math.floor(Math.random() * stickers.length)];
+    const pick = encodeURI(stickers[Math.floor(Math.random() * stickers.length)]);
     const link = document.getElementById("dynamic-favicon");
-    if (link) link.href = pick + "?v=" + Date.now();
+    if (!link) return;
+
+    const probe = new Image();
+    probe.onload = function () {
+      link.href = pick;
+    };
+    probe.src = pick;
   })();
 </script>
 </head>
