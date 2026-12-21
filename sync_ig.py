@@ -13,25 +13,27 @@ SITE_URL = "https://chantszying.github.io/urban-wilder"
 POSTS_DIR = "posts"
 SITEMAP_FILE = "sitemap.xml"
 
-# 多分頁設定 (分別指向 _includes 資料夾內的對應檔案)
+# 多分頁設定（Blogs 同時收錄 #urbanwildertravel 與 #urbanwilderblog）
 FEED_CONFIGS = [
     {
         "file_path": "_includes/TravelBlog.html",
-        "hashtag": "#urbanwildertravel",
+        "hashtags": ["#urbanwildertravel", "#urbanwilderblog"],
         "start_tag": "<!-- IG_TRAVEL_POSTS_START -->",
         "end_tag": "<!-- IG_TRAVEL_POSTS_END -->",
         "back_url": "../travel.html",
         "back_label": "返回旅遊日誌",
-        "cover_path": "Image/cover_travel.jpg"
+        "cover_path": "Image/cover_travel.jpg",
+        "is_travel_blog": True
     },
     {
         "file_path": "_includes/Project.html",
-        "hashtag": "#urbanwilderproject",
+        "hashtags": ["#urbanwilderproject"],
         "start_tag": "<!-- IG_PROJECT_POSTS_START -->",
         "end_tag": "<!-- IG_PROJECT_POSTS_END -->",
         "back_url": "../project.html",
         "back_label": "返回小小企劃",
-        "cover_path": "Image/cover_project.jpg"
+        "cover_path": "Image/cover_project.jpg",
+        "is_travel_blog": False
     }
 ]
 
@@ -63,7 +65,8 @@ NON_SPECIES_WORDS = {
     "june", "july", "august", "september", "october", "november", "december",
     "january", "february", "march", "april", "may", "camera", "lens", "megatoni",
     "production", "scan", "develop", "print", "cyanotype", "blue", "print",
-    "follow", "liked", "others", "start", "conversation", "comments", "eastern"
+    "follow", "liked", "others", "start", "conversation", "comments", "eastern",
+    "common", "tailed", "lemon", "indian", "bluebottle"
 }
 
 def normalize_text(text):
@@ -75,7 +78,7 @@ def normalize_text(text):
 def is_likely_latin_epithet(word):
     """根據拉丁文詞形特徵判斷是否為拉丁種小名"""
     w = word.lower()
-    if any(ch in w for ch in ("k", "w")) or w.endswith("y"):
+    if any(ch in w for ch in ("k", "w")) or w.endswith("y") or w.endswith("le"):
         return False
     latin_endings = (
         "us", "a", "um", "is", "e", "i", "ae", "ii", "orum", "arum",
@@ -86,61 +89,82 @@ def is_likely_latin_epithet(word):
 def extract_taxon_info(caption):
     """
     從 Bee & Wasp / Butterfly 貼文中自動辨識：
-    1. 同一行內的中文俗名／屬名（即使中間夾了英文俗名或括號，如 '東方蜜蜂 Eastern Honey Bees(Apis cerana)' 或 '🔍 無墊蜂屬 Amegilla sp'）
-    2. 同一行內的拉丁學名二名法（斜體）或 屬名 + sp.（屬名斜體、sp. 正體）
-    3. 若該行只有英文俗名（如 '統帥青鳳蝶 Tailed jay'），則回傳英文俗名（正體）
+    1. 優先抽取括號 (...) / （...）內的拉丁學名（自動合併跨行換行，如 '(Graphium\\nsarpedon)'）
+    2. 抓取同段落的中文俗名／屬名（如 '青鳳蝶'、'東方蜜蜂'、'無墊蜂屬'）
+    3. 支援 Genus + sp. 屬名寫法與無括號寫法
     回傳 (zh_name, latin_name, plain_suffix)
     """
     if not caption:
         return "", "", ""
 
-    lines = [line.strip() for line in caption.splitlines() if line.strip() and not re.fullmatch(r'[\s.·•。]*', line)]
-
-    for line in lines:
-        if line.startswith('#') or line.startswith('📍'):
+    # 先取得貼文正文（排除 # 標籤與 📍 地點行），並把括號內的換行合併成單一空白
+    body_lines = []
+    for line in caption.splitlines():
+        s = line.strip()
+        if not s or re.fullmatch(r'[\s.·•。]*', s):
             continue
+        if s.startswith('#') or s.startswith('📍'):
+            break
+        body_lines.append(s)
 
-        # 擷取該行中的中文名稱（排除地點或無關標籤字眼）
-        zh_name = ""
-        m_zh = re.search(r'([\u4e00-\u9fff]{2,12})', line)
-        if m_zh and all(k not in m_zh.group(1) for k in ("香港", "攝影", "昆蟲", "路邊", "公園")):
-            zh_name = m_zh.group(1).strip()
+    header_block = " ".join(body_lines)
+    header_block = re.sub(r'\(\s*([^)]+?)\s*\)', lambda m: '(' + re.sub(r'\s+', ' ', m.group(1)) + ')', header_block)
+    header_block = re.sub(r'（\s*([^）]+?)\s*）', lambda m: '（' + re.sub(r'\s+', ' ', m.group(1)) + '）', header_block)
 
-        # 情況 A：該行包含 Genus + sp / sp. / spp.（例如：無墊蜂屬 Amegilla sp）
-        m_sp = re.search(r'(?<![#\w])([A-Z][a-z]{2,})\s+(spp?\.?)(?![\w])', line)
-        if m_sp:
-            genus = m_sp.group(1)
-            sp_raw = m_sp.group(2)
-            sp_suffix = sp_raw if sp_raw.endswith('.') else sp_raw + '.'
+    # 擷取中文名稱
+    zh_name = ""
+    m_zh = re.search(r'([\u4e00-\u9fff]{2,12})', header_block)
+    if m_zh and all(k not in m_zh.group(1) for k in ("香港", "攝影", "昆蟲", "路邊", "公園")):
+        zh_name = m_zh.group(1).strip()
+
+    # 1. 最優先：檢查括號 (...) / （...）內的拉丁學名或屬名（例如 '(Graphium sarpedon)' 或 '(Apis cerana)'）
+    for paren_m in re.finditer(r'[(（]([^)）]+)[)）]', header_block):
+        inside = paren_m.group(1).strip()
+        m_sp = re.match(r'^([A-Z][a-z]{2,})\s+(spp?\.?)$', inside)
+        if m_sp and m_sp.group(1).lower() not in NON_SPECIES_WORDS:
+            sp_suf = m_sp.group(2) if m_sp.group(2).endswith('.') else m_sp.group(2) + '.'
+            return zh_name, m_sp.group(1), sp_suf
+
+        m_bin = re.match(r'^([A-Z][a-z]{2,})\s+([a-z]{3,})$', inside)
+        if m_bin and m_bin.group(1).lower() not in NON_SPECIES_WORDS:
+            return zh_name, f"{m_bin.group(1)} {m_bin.group(2)}", ""
+
+        m_gen = re.match(r'^([A-Z][a-z]{2,})$', inside)
+        if m_gen and m_gen.group(1).lower() not in NON_SPECIES_WORDS:
+            return zh_name, m_gen.group(1), "sp."
+
+    # 2. 無括號時的 Genus + sp. 寫法（例如：無墊蜂屬 Amegilla sp）
+    m_sp = re.search(r'(?<![#\w])([A-Z][a-z]{2,})\s+(spp?\.?)(?![\w])', header_block)
+    if m_sp and m_sp.group(1).lower() not in NON_SPECIES_WORDS:
+        sp_suf = m_sp.group(2) if m_sp.group(2).endswith('.') else m_sp.group(2) + '.'
+        return zh_name, m_sp.group(1), sp_suf
+
+    # 3. 無括號時的標準二名法（例如：黃紋泥蜂 Sceliphron deforme）
+    for m_bin in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', header_block):
+        genus, second_word = m_bin.group(1), m_bin.group(2)
+        if genus.lower() not in NON_SPECIES_WORDS and second_word.lower() not in NON_SPECIES_WORDS:
+            if is_likely_latin_epithet(second_word):
+                return zh_name, f"{genus} {second_word}", ""
+
+    # 4. 僅有英文俗名（例如：統帥青鳳蝶 Tailed jay）
+    for m_en in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', header_block):
+        w1, w2 = m_en.group(1), m_en.group(2)
+        if w1.lower() not in NON_SPECIES_WORDS and w2.lower() not in NON_SPECIES_WORDS:
+            return zh_name, "", f"{w1} {w2}"
+
+    # 5. 中文屬名/俗名後只接單一拉丁屬名（例如：無墊蜂屬 Amegilla）
+    if zh_name:
+        for m_g in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})(?![\w])', header_block):
+            genus = m_g.group(1)
             if genus.lower() not in NON_SPECIES_WORDS:
-                return zh_name, genus, sp_suffix
+                return zh_name, genus, "sp."
 
-        # 情況 B：該行包含標準二名法（例如：東方蜜蜂 Eastern Honey Bees(Apis cerana) 或 寬帶青鳳蝶 (Graphium cloanthus)）
-        for m_bin in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', line):
-            genus, second_word = m_bin.group(1), m_bin.group(2)
-            if genus.lower() not in NON_SPECIES_WORDS and second_word.lower() not in NON_SPECIES_WORDS:
-                if is_likely_latin_epithet(second_word):
-                    return zh_name, f"{genus} {second_word}", ""
-
-        # 情況 C：該行沒有拉丁學名，但有「中文名 + 英文俗名」（例如：統帥青鳳蝶 Tailed jay）
-        for m_en in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})\s+([a-z]{3,})(?![\w])', line):
-            w1, w2 = m_en.group(1), m_en.group(2)
-            if w1.lower() not in NON_SPECIES_WORDS and w2.lower() not in NON_SPECIES_WORDS:
-                return zh_name, "", f"{w1} {w2}"
-
-        # 情況 D：有中文屬名/俗名，且該行帶有單一拉丁屬名（例如：無墊蜂屬 Amegilla）
-        if zh_name:
-            for m_g in re.finditer(r'(?<![#\w])([A-Z][a-z]{2,})(?![\w])', line):
-                genus = m_g.group(1)
-                if genus.lower() not in NON_SPECIES_WORDS:
-                    return zh_name, genus, "sp."
-
-    # 情況 E：從 Hashtag 補抓
+    # 6. 從 Hashtag 補抓
     zh_fallback = ""
-    for line in lines:
-        m_zh = re.search(r'([\u4e00-\u9fff]{2,10}(?:蜂|蝶|屬))', line)
-        if m_zh and all(k not in m_zh.group(1) for k in ("香港", "攝影", "昆蟲")):
-            zh_fallback = m_zh.group(1)
+    for line in body_lines:
+        m_zh_fb = re.search(r'([\u4e00-\u9fff]{2,10}(?:蜂|蝶|屬))', line)
+        if m_zh_fb and all(k not in m_zh_fb.group(1) for k in ("香港", "攝影", "昆蟲")):
+            zh_fallback = m_zh_fb.group(1)
             break
 
     for tag_match in re.finditer(r'#([A-Za-z]{5,})', caption):
@@ -697,15 +721,16 @@ def update_html():
     sitemap_entries = []
     generated_shortcodes = set()
 
-    # ====== 1. 處理 Travel & Project Feed + 生成獨立文章頁 + 更新最高讚數封面 ======
+    # ====== 1. 處理 Blogs (#urbanwildertravel + #urbanwilderblog) & Project Feed ======
     for config in FEED_CONFIGS:
         file_path = config["file_path"]
-        hashtag = config["hashtag"]
+        target_hashtags = [t.lower() for t in config["hashtags"]]
         start_tag = config["start_tag"]
         end_tag = config["end_tag"]
         back_url = config["back_url"]
         back_label = config["back_label"]
         cover_path = config.get("cover_path")
+        is_travel_blog = config.get("is_travel_blog", False)
         
         if not os.path.exists(file_path):
             print(f"❌ 錯誤：找不到檔案 {file_path}")
@@ -720,7 +745,8 @@ def update_html():
 
         for post in posts:
             raw_caption = post.get('caption') or ''
-            if hashtag not in raw_caption:
+            raw_lower = raw_caption.lower()
+            if not any(tag in raw_lower for tag in target_hashtags):
                 continue
 
             matched_posts.append(post)
@@ -821,7 +847,7 @@ def update_html():
         if cover_path:
             save_top_liked_cover(matched_posts, cover_path)
 
-        if hashtag == "#urbanwildertravel":
+        if is_travel_blog:
             loc_groups = {}
             loc_cities = {}
             for p in matched_posts:
@@ -833,7 +859,9 @@ def update_html():
                 loc_cities.setdefault(country, set()).add(city)
 
             country_cards = []
-            for country in sorted(loc_groups.keys()):
+            # 將有明確國家的卡片排在前面，Other（一般隨筆／#urbanwilderblog）排在最後
+            sorted_countries = sorted(loc_groups.keys(), key=lambda c: (c == "Other", c))
+            for country in sorted_countries:
                 sorted_p = sorted(loc_groups[country], key=lambda x: x.get('like_count') or 0, reverse=True)
                 cover_img = ""
                 for p in sorted_p:
@@ -855,7 +883,7 @@ def update_html():
                         <p class="country-card-meta">
                             {html.escape(cities_str)}<br>
                             <span class="en">{post_num} stories</span>
-                            <span class="lang-zh">共 {post_num} 篇遊記</span>
+                            <span class="lang-zh">共 {post_num} 篇日誌</span>
                         </p>
                         <span class="country-read-btn">READ MORE</span>
                     </div>''')
@@ -889,7 +917,7 @@ def update_html():
         else:
             generated_html = '\n<div class="feed-list">\n' + "".join(cards_html) + '\n</div>\n'
 
-        print(f"[{hashtag}] 處理完畢，共找到 {post_count} 篇符合的貼文。")
+        print(f"[{', '.join(config['hashtags'])}] 處理完畢，共找到 {post_count} 篇符合的貼文。")
 
         pattern = rf"({re.escape(start_tag)})(.*?)({re.escape(end_tag)})"
         if re.search(pattern, file_data, flags=re.DOTALL):
