@@ -52,7 +52,7 @@ GALLERY_CONFIG = {
 # 快取已查詢過的地點，避免重複發送請求
 COUNTRY_CACHE = {}
 
-# 非學名的常見英文片語／標籤過濾清單（避免誤判成拉丁學名）
+# 非學名的常見英文片語／標籤過濾清單
 NON_SPECIES_WORDS = {
     "urban", "wilder", "film", "photo", "photography", "canon", "nikon", "sony",
     "kodak", "fuji", "fujifilm", "fujicolor", "ultramax", "portra", "gold",
@@ -63,7 +63,7 @@ NON_SPECIES_WORDS = {
     "june", "july", "august", "september", "october", "november", "december",
     "january", "february", "march", "april", "may", "camera", "lens", "megatoni",
     "production", "scan", "develop", "print", "cyanotype", "blue", "print",
-    "follow", "liked", "others", "start", "conversation", "comments"
+    "follow", "liked", "others", "start", "conversation", "comments", "eastern"
 }
 
 def normalize_text(text):
@@ -71,6 +71,17 @@ def normalize_text(text):
     if not text:
         return ""
     return unicodedata.normalize("NFKC", text)
+
+def is_likely_latin_epithet(word):
+    """根據拉丁文詞形特徵判斷是否為拉丁種小名"""
+    w = word.lower()
+    if any(ch in w for ch in ("k", "w")) or w.endswith("y"):
+        return False
+    latin_endings = (
+        "us", "a", "um", "is", "e", "i", "ae", "ii", "orum", "arum",
+        "ens", "ans", "or", "er", "ex", "ix", "ox", "on", "es", "os", "as"
+    )
+    return w.endswith(latin_endings)
 
 def extract_taxon_info(caption):
     """
@@ -148,7 +159,7 @@ def extract_taxon_info(caption):
             return zh_fallback, tag, "sp."
 
     return "", "", ""
-    
+
 def format_caption_html(caption):
     """移除開頭佔位用的句點 '.'，並將 IG 裝飾分隔線轉換成乾淨的 HTML <hr>"""
     if not caption:
@@ -929,7 +940,7 @@ def update_html():
                 taxon_attrs = ""
                 if cat_title in ("Bee & Wasp", "Butterfly"):
                     zh_name, latin_name, sp_suffix = extract_taxon_info(norm_cap)
-                    if latin_name:
+                    if latin_name or sp_suffix:
                         taxon_attrs = (
                             f' data-species="{html.escape(latin_name)}"'
                             f' data-sp-suffix="{html.escape(sp_suffix)}"'
