@@ -65,6 +65,19 @@
             padding: 90px 20px;
         }
         header.photo-bg h1, header.photo-bg p { text-shadow: 2px 2px 8px rgba(0,0,0,0.8); }
+        body.keep-header header { display: none !important; }
+
+        /* 各分頁頂部個人引言區塊 */
+        .page-intro-box {
+            max-width: 820px;
+            margin: 0 auto 28px;
+            padding: 0 8px;
+            text-align: center;
+            color: var(--text);
+            font-size: 0.96rem;
+            line-height: 1.85;
+        }
+        .page-intro-box p { margin: 0; }
 
         nav {
             display: flex;
@@ -185,6 +198,7 @@
 
         footer { text-align: center; padding: 40px 20px; margin-top: 20px; color: var(--text-light); font-size: 14px; border-top: 1px solid rgba(23, 59, 60, 0.1); }
         footer a { color: var(--accent); text-decoration: none; font-weight: bold; }
+        footer a:hover { text-decoration: underline; }
 
         @media (max-width: 768px) {
             .content-select { width: 100%; max-width: 280px; }
@@ -250,13 +264,14 @@
     </main>
 
     <footer>
-        <div style="margin-bottom: 10px;">
-            <span class="en">Contact with us on:</span><span class="lang-zh">聯絡我們：</span>
-            <a href="https://www.instagram.com/urban.wilder/" target="_blank" style="margin-left: 5px;">
-                <i class="fa-brands fa-instagram"></i> Urban.Wilder
-            </a>
+        <div style="margin-bottom: 8px;">
+            <span class="en">Connect: <a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · <a href="cv.html">Academic Profile (CV)</a></span>
+            <span class="lang-zh">聯絡方式：<a href="https://www.instagram.com/urban.wilder/" target="_blank" rel="noopener">Instagram (@urban.wilder)</a> · <a href="cv.html">學術履歷 (CV)</a></span>
         </div>
-        <div>&copy; 2026 Chan Tsz Ying. All rights reserved. Powered by Urban.Wilder.</div>
+        <div>
+            <span class="en">Designed &amp; curated by Chan Tsz Ying · 2026</span>
+            <span class="lang-zh">由 Chan Tsz Ying 設計與整理 · 2026</span>
+        </div>
     </footer>
 
     <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox(event)">
