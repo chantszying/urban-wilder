@@ -22,7 +22,7 @@ FEED_CONFIGS = [
         "end_tag": "<!-- IG_TRAVEL_POSTS_END -->",
         "back_url": "../travel.html",
         "back_label": "返回旅遊日誌",
-        "cover_path": "Image/cover_travel.jpg",
+        "cover_img_id": "home-cover-travel",
         "is_travel_blog": True
     },
     {
@@ -32,7 +32,7 @@ FEED_CONFIGS = [
         "end_tag": "<!-- IG_PROJECT_POSTS_END -->",
         "back_url": "../project.html",
         "back_label": "返回小小企劃",
-        "cover_path": "Image/cover_project.jpg",
+        "cover_img_id": "home-cover-project",
         "is_travel_blog": False
     }
 ]
@@ -42,7 +42,7 @@ GALLERY_CONFIG = {
     "file_path": "_includes/MyGallery.html",
     "start_tag": "<!-- IG_GALLERY_POSTS_START -->",
     "end_tag": "<!-- IG_GALLERY_POSTS_END -->",
-    "cover_path": "Image/cover_gallery.jpg",
+    "cover_img_id": "home-cover-gallery",
     "categories": [
         {"title": "Film Photo", "hashtags": ["#urbanwilderfilm"]},
         {"title": "Cat & Dog", "hashtags": ["#urbanwilderdog", "#urbanwilderdogs", "#urbanwildercat", "#urbanwildercats"]},
@@ -232,7 +232,6 @@ def extract_location(caption):
     location_match = re.search(r'📍\s*\|\s*([^\n\r]+)', caption)
     if location_match:
         raw_loc = location_match.group(1).strip()
-        # 去除地點詞語開頭的 '#' 符號，但保留完整地點與國家名稱
         cleaned_loc = re.sub(r'(?:^|\s)#+', ' ', raw_loc).strip()
         return re.sub(r'\s+', ' ', cleaned_loc)
     return ""
@@ -246,7 +245,6 @@ def extract_country(location_name):
     if loc_clean in COUNTRY_CACHE:
         return COUNTRY_CACHE[loc_clean]
 
-    # 優先判斷：只要地點包含 Hong Kong / HongKong / 香港，直接歸類為獨立的 Hong Kong
     if re.search(r'(?:hong\s*kong|香港)', loc_clean, flags=re.IGNORECASE):
         COUNTRY_CACHE[loc_clean] = "Hong Kong"
         return "Hong Kong"
@@ -308,28 +306,32 @@ def get_first_image_url(post):
         return media_url
     return ''
 
-def save_top_liked_cover(posts, output_path):
-    """從該分類貼文中找出最多 Likes 且有圖片的貼文，下載存成首頁幻燈片封面"""
+def update_home_cover_url(posts, img_id):
+    """從該分類貼文中找出最多 Likes 且有圖片的貼文，直接將 IG 圖片網址寫入 _includes/Home.html"""
+    home_file = "_includes/Home.html"
+    if not img_id or not os.path.exists(home_file):
+        return
+
     valid_posts = [(p, get_first_image_url(p)) for p in posts]
     valid_posts = [(p, url) for p, url in valid_posts if url]
     if not valid_posts:
-        print(f"⚠️ {output_path}：找不到可用圖片，略過更新封面。")
+        print(f"⚠️ {img_id}：找不到可用圖片，略過更新封面。")
         return
 
     top_post, top_img_url = max(valid_posts, key=lambda item: item[0].get('like_count') or 0)
     likes = top_post.get('like_count') or 0
 
-    try:
-        resp = requests.get(top_img_url, timeout=15)
-        if resp.status_code == 200:
-            os.makedirs(os.path.dirname(output_path), exist_ok=True)
-            with open(output_path, 'wb') as f:
-                f.write(resp.content)
-            print(f"🏆 已更新封面 {output_path}（最高讚數：{likes} likes）")
-        else:
-            print(f"⚠️ 下載封面失敗 {output_path}（HTTP {resp.status_code}）")
-    except Exception as e:
-        print(f"⚠️ 下載封面發生錯誤 {output_path}：{e}")
+    with open(home_file, 'r', encoding='utf-8') as f:
+        home_data = f.read()
+
+    pattern = rf'(<img\s+id="{re.escape(img_id)}"\s+src=")[^"]*(")'
+    if re.search(pattern, home_data):
+        home_data = re.sub(pattern, rf'\g<1>{top_img_url}\g<2>', home_data)
+        with open(home_file, 'w', encoding='utf-8') as f:
+            f.write(home_data)
+        print(f"🏆 已直接更新首頁封面 {img_id}（最高讚數：{likes} likes）")
+    else:
+        print(f"⚠️ 在 {home_file} 中找不到 id=\"{img_id}\"")
 
 def generate_post_page(shortcode, title, description, location_name, image_urls, formatted_caption, permalink, timestamp, back_url, back_label):
     """為單篇貼文生成獨立的 SEO HTML 頁面（支援左右滑動照片與指示點）"""
@@ -736,7 +738,7 @@ def update_html():
         end_tag = config["end_tag"]
         back_url = config["back_url"]
         back_label = config["back_label"]
-        cover_path = config.get("cover_path")
+        cover_img_id = config.get("cover_img_id")
         is_travel_blog = config.get("is_travel_blog", False)
         
         if not os.path.exists(file_path):
@@ -851,8 +853,8 @@ def update_html():
             cards_html.append(post_html)
             post_count += 1
 
-        if cover_path:
-            save_top_liked_cover(matched_posts, cover_path)
+        if cover_img_id:
+            update_home_cover_url(matched_posts, cover_img_id)
 
         if is_travel_blog:
             loc_groups = {}
@@ -866,7 +868,6 @@ def update_html():
                 loc_cities.setdefault(country, set()).add(city)
 
             country_cards = []
-            # 將有明確國家的卡片排在前面，Other（無地點隨筆）排在最後
             sorted_countries = sorted(loc_groups.keys(), key=lambda c: (c == "Other", c))
             for country in sorted_countries:
                 sorted_p = sorted(loc_groups[country], key=lambda x: x.get('like_count') or 0, reverse=True)
@@ -989,8 +990,8 @@ def update_html():
             gallery_sections_html += '                        </div>\n'
             gallery_sections_html += '                    </div>\n'
 
-        if GALLERY_CONFIG.get("cover_path"):
-            save_top_liked_cover(all_gallery_posts, GALLERY_CONFIG["cover_path"])
+        if GALLERY_CONFIG.get("cover_img_id"):
+            update_home_cover_url(all_gallery_posts, GALLERY_CONFIG["cover_img_id"])
 
         pattern_gal = rf'({re.escape(GALLERY_CONFIG["start_tag"])})(.*?)({re.escape(GALLERY_CONFIG["end_tag"])})'
         if re.search(pattern_gal, gal_data, flags=re.DOTALL):
@@ -1003,7 +1004,7 @@ def update_html():
 
     # ====== 3. 更新 sitemap.xml ======
     update_sitemap(sitemap_entries)
-    print("🎉 全部 HTML 分頁、獨立文章頁、首頁封面與 Sitemap 更新完畢！")
+    print("🎉 全部 HTML 分頁、獨立文章頁、首頁封面網址與 Sitemap 更新完畢！")
 
 if __name__ == "__main__":
     update_html()
