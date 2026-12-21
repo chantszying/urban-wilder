@@ -2,16 +2,16 @@
 <div id="photo-tab-cameras" class="sub-tab-content" style="display: none;">
     <div style="text-align: center; margin-bottom: 30px;">
         <h2>
-            <span class="en">My Cameras & Film Stocks</span><span class="lang-zh">相機介紹與底片庫</span>
+            <span class="en">My Cameras &amp; Film Stocks</span><span class="lang-zh">相機介紹與底片庫</span>
         </h2>
-        <p style="color:var(--text-light)">
-            <span class="en">Below is an introduction to the different cameras and films I use.</span>
-            <span class="lang-zh">以下是不同相機和菲林的介紹，以及拍攝出來的效果～ </span>
+        <p style="color:var(--text-light); max-width: 760px; margin: 0 auto; line-height: 1.8;">
+            <span class="en">Here I document my hands-on reviews of the cameras I use daily, color tests across different film stocks, and mercury battery adapter tips for vintage cameras—hoping to offer practical references for fellow film enthusiasts and beginners alike.</span>
+            <span class="lang-zh">這裡整理了我日常使用的器材心得、不同底片的發色實測，以及老相機水銀電池改裝經驗，希望能給同樣喜歡底片或剛入坑的朋友一點實用參考。</span>
         </p>
     </div>
     <div class="content-dropdown-wrapper">
         <select id="camera-select" class="content-select" onchange="showCameraItem(this.value)">
-            <option value="all">All Cameras & Films / 全部顯示</option>
+            <option value="all">All Cameras &amp; Films / 全部顯示</option>
             <option value="ricoh">Ricoh 500</option>
             <option value="canon">Canon Ex Auto</option>
             <option value="nikon">Nikon AF600</option>
@@ -21,7 +21,6 @@
         </select>
     </div>
 
-    <!-- 加入 Tags 篩選器所需的 CSS -->
     <style>
         .film-tag-btn {
             background-color: transparent;
@@ -65,7 +64,6 @@
             from { opacity: 0; transform: translateY(3px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* 菲林獨立連結的樣式 */
         .film-item-link {
             color: var(--text-color, #333);
             text-decoration: none;
@@ -76,7 +74,6 @@
             color: var(--accent, #666);
             text-decoration: underline;
         }
-        /* 新增：底部總相簿按鈕樣式 */
         .footer-link {
             text-decoration: none;
             color: inherit;
@@ -181,16 +178,14 @@
                             <span class="lang-zh">這是我使用過的底片合集，點擊下方標籤快速篩選，或點擊底片名稱查看相片：</span>
                         </p>
                         
-                        <!-- 標籤篩選器 按鈕 -->
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px;">
                             <button class="film-tag-btn active" onclick="filterFilms('all', this)">All</button>
                             <button class="film-tag-btn" onclick="filterFilms('135', this)">135 (35mm)</button>
                             <button class="film-tag-btn" onclick="filterFilms('120', this)">120 Format</button>
                             <button class="film-tag-btn" onclick="filterFilms('color', this)">Color 彩色</button>
-                            <button class="film-tag-btn" onclick="filterFilms('bw', this)">B&W 黑白</button>
+                            <button class="film-tag-btn" onclick="filterFilms('bw', this)">B&amp;W 黑白</button>
                         </div>
 
-                        <!-- 菲林清單 -->
                         <ul id="dynamic-film-list" style="text-align: left; margin: 0; padding: 0; line-height: 1.6;">
                             <li class="film-list-item" data-tags="120 color iso100">
                                 🎞️ <a href="https://www.lomography.hk/homes/urbanwilder/films/871979701-alien-film-aeronega-100-120/photos" target="_blank" class="film-item-link">Alien Film Aeronega 100</a> 
@@ -245,13 +240,12 @@
                                 <span class="mini-tag">135</span><span class="mini-tag">Color</span><span class="mini-tag">ISO 800</span>
                             </li>
                             <li class="film-list-item" data-tags="135 bw iso400">
-                                🎞️ <a href="https://www.lomography.hk/homes/urbanwilder/films/871970846-vibe-400-b-w/photos" target="_blank" class="film-item-link">VIBE 400 b&w</a> 
-                                <span class="mini-tag">135</span><span class="mini-tag">B&W</span><span class="mini-tag">ISO 400</span>
+                                🎞️ <a href="https://www.lomography.hk/homes/urbanwilder/films/871970846-vibe-400-b-w/photos" target="_blank" class="film-item-link">VIBE 400 b&amp;w</a> 
+                                <span class="mini-tag">135</span><span class="mini-tag">B&amp;W</span><span class="mini-tag">ISO 400</span>
                             </li>
                         </ul>
                     </div>
                 </div>
-                <!-- 底部保留總相簿按鈕 -->
                 <div class="feed-footer">
                     <a href="https://www.lomography.hk/homes/urbanwilder/films" target="_blank" class="footer-link">
                         <img src="Image/Profile.jpeg" alt="Avatar" class="feed-avatar">
@@ -283,18 +277,13 @@
     </div>
 </div>
 
-<!-- Tags 篩選器功能 JavaScript -->
 <script>
 function filterFilms(tag, btnElement) {
-    // 獲取當前卡片容器
     const container = btnElement.closest('.feed-desc');
-    
-    // 更新按鈕樣式 (移除其他按鈕的 active，並加上點擊按鈕的 active)
     const buttons = container.querySelectorAll('.film-tag-btn');
     buttons.forEach(btn => btn.classList.remove('active'));
     btnElement.classList.add('active');
 
-    // 篩選清單項目
     const items = container.querySelectorAll('#dynamic-film-list li');
     items.forEach(item => {
         const tags = item.getAttribute('data-tags');
