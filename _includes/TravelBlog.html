@@ -1,3 +1,122 @@
+{% include MinimalNav.html %}
+<!-- 載入 Annie Use Your Telescope 與配對字體 -->
+<link href="https://fonts.googleapis.com/css2?family=Annie+Use+Your+Telescope&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ═══ 整體底色與容器 ═══ */
+.travel-editorial-wrapper {
+    background-color: transparent;
+    padding: 12px 8px 40px;
+    border-radius: 0;
+    border: none;
+    color: #262626;
+    margin-top: 0;
+}
+
+.travel-main-title {
+    font-family: 'Annie Use Your Telescope', cursive;
+    font-size: clamp(2.6rem, 5.5vw, 4rem);
+    font-weight: 400;
+    text-align: center;
+    color: #242424;
+    margin: 0 0 18px;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+}
+
+.blog-intro-text {
+    max-width: 760px;
+    margin: 0 auto 38px;
+    padding: 0 12px;
+    text-align: center;
+    color: var(--text-light);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+.blog-intro-text p {
+    margin: 0;
+}
+
+/* ═══ 國家卡片網格（電腦 3 欄、手機 2 欄） ═══ */
+.travel-country-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px 28px;
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.country-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.22s ease;
+}
+.country-card:hover {
+    transform: translateY(-5px);
+}
+
+.country-card-img-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    border: 1.5px solid #2b2b2b;
+    overflow: hidden;
+    background: #1f1f1f;
+    margin-bottom: 14px;
+    position: relative;
+}
+.country-card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.24);
+    transition: transform 0.35s ease;
+}
+.country-card:hover .country-card-img-wrap img {
+    transform: scale(1.3);
+}
+
+.country-card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #242424;
+    margin: 0 0 6px;
+}
+
+.country-card-meta {
+    font-size: 0.8rem;
+    color: #6b6860;
+    line-height: 1.45;
+    margin: 0 0 14px;
+    max-width: 90%;
+}
+
+.country-read-btn {
+    display: inline-block;
+    padding: 5px 22px;
+    border-radius: 999px;
+    border: 1.2px solid #2b2b2b;
+    background-color: #ece1d3;
+    color: #242424;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease;
+}
+.country-card:hover .country-read-btn {
+    background-color: #d6df9b;
+}
+
+/* ═══ 進入單一國家後的頂部控制列（標題水平置中於兩側按鈕之間） ═══ */
 .country-view-header {
     display: flex;
     align-items: center;
@@ -14,10 +133,30 @@
     flex: 0 0 auto;
 }
 
+.back-btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 1.2px solid #2b2b2b;
+    background: #ece1d3;
+    color: #242424;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.back-btn-pill:hover {
+    background: #d6df9b;
+    transform: translateX(-2px);
+}
+
 .active-country-title {
     flex: 1 1 auto;
     font-family: 'Annie Use Your Telescope', cursive;
-    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-size: clamp(2.1rem, 4.2vw, 3rem);
     font-weight: 400;
     color: #242424;
     margin: 0;
@@ -25,11 +164,366 @@
     text-align: center;
 }
 
-/* 確保電腦與手機都顯示「顯示更多...」按鈕 */
-#blog-tab-travel .read-more-btn {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 4px;
-    margin-top: 8px;
-    cursor: pointer;
+.sort-by-box {
+    border: 1.2px solid #2b2b2b;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 8px 14px;
+    min-width: 130px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
 }
+.sort-by-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #242424;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed #c8c2b4;
+}
+.sort-by-cities {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.city-filter-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    color: #5a574f;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.city-filter-btn:hover {
+    color: #111;
+    background: rgba(214, 223, 155, 0.45);
+}
+.city-filter-btn.active {
+    background: #d6df9b;
+    color: #1c1c1c;
+    font-weight: 700;
+}
+
+/* ═══ 電腦版與手機版統一顯示「顯示更多...」收合展開 ═══ */
+#travel-posts-view .feed-desc-text {
+    max-height: 130px;
+    overflow: hidden;
+    position: relative;
+    transition: max-height 0.25s ease;
+}
+#travel-posts-view .feed-desc-text.is-expanded {
+    max-height: none;
+    overflow: visible;
+}
+#travel-posts-view .feed-desc .read-more-btn {
+    display: inline-block !important;
+    margin-top: 8px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--accent, #5e8b8c);
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: underline;
+}
+#travel-posts-view .feed-desc .read-more-btn.is-hidden {
+    display: none !important;
+}
+
+/* ═══ 照片下方滑動圓點指示器（Dots） ═══ */
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0 4px;
+}
+.carousel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cfd6d6;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.carousel-dot.active {
+    background: #2e5947;
+    transform: scale(1.3);
+}
+
+/* ═══ 清理後的文章內文分隔線 ═══ */
+hr.post-divider {
+    border: none;
+    border-top: 1px solid rgba(46, 89, 71, 0.25);
+    margin: 14px 0;
+}
+
+@media (max-width: 768px) {
+    .travel-editorial-wrapper { padding: 20px 8px 36px; }
+    .blog-intro-text { font-size: 0.88rem; margin-bottom: 28px; }
+    .travel-country-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px 14px;
+    }
+    .country-card-title { font-size: 0.88rem; }
+    .country-card-meta { font-size: 0.72rem; }
+    .country-read-btn { padding: 4px 14px; font-size: 0.66rem; }
+
+    .country-view-header {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .active-country-title {
+        order: -1;
+        flex: 0 0 100%;
+        width: 100%;
+        margin-bottom: 8px;
+    }
+    .sort-by-box {
+        min-width: 110px;
+        padding: 6px 10px;
+    }
+}
+</style>
+
+<div id="blog-tab-travel" class="sub-tab-content" style="display: block;">
+<!-- IG_TRAVEL_POSTS_START -->
+<!-- 請保留你原本 IG_TRAVEL_POSTS_START 到 IG_TRAVEL_POSTS_END 之間的全部內容 -->
+<!-- IG_TRAVEL_POSTS_END -->
+</div>
+
+<script>
+let currentActiveCountry = null;
+
+// 控制外層 "Welcome to the Blog" 標題與介紹文案的顯示／隱藏
+function setTravelHeroVisible(visible) {
+    const heroTargets = new Set();
+
+    document.querySelectorAll('.travel-main-title, .blog-intro-text, .travel-blog-hero, .blog-header').forEach(el => {
+        heroTargets.add(el);
+    });
+
+    // 自動偵測 #blog-tab-travel 前方的同層標題與介紹段落（例如寫在 travel.html 的 Welcome to the Blog）
+    const tabRoot = document.getElementById('blog-tab-travel');
+    if (tabRoot && tabRoot.parentElement) {
+        let prev = tabRoot.previousElementSibling;
+        while (prev) {
+            if (!prev.matches('nav, header, style, script, link')) {
+                heroTargets.add(prev);
+            }
+            prev = prev.previousElementSibling;
+        }
+    }
+
+    heroTargets.forEach(el => {
+        if (!visible) {
+            if (el.dataset.prevDisplay === undefined) {
+                el.dataset.prevDisplay = el.style.display || '';
+            }
+            el.style.display = 'none';
+        } else if (el.dataset.prevDisplay !== undefined) {
+            el.style.display = el.dataset.prevDisplay;
+        }
+    });
+}
+
+// 電腦版與手機版統一的「顯示更多... / 顯示較少」切換函式
+window.toggleReadMore = function (btn) {
+    const desc = btn.closest('.feed-desc');
+    const textEl = desc ? desc.querySelector('.feed-desc-text') : null;
+    if (!textEl) return;
+
+    const expanded = textEl.classList.toggle('is-expanded');
+    const enSpan = btn.querySelector('.en');
+    const zhSpan = btn.querySelector('.lang-zh');
+    if (enSpan) enSpan.textContent = expanded ? 'Show less' : 'Show more...';
+    if (zhSpan) zhSpan.textContent = expanded ? '顯示較少' : '顯示更多...';
+};
+
+function refreshReadMoreButtons() {
+    document.querySelectorAll('#travel-posts-view .feed-card').forEach(card => {
+        if (card.style.display === 'none') return;
+        const textEl = card.querySelector('.feed-desc-text');
+        const btn = card.querySelector('.read-more-btn');
+        if (!textEl || !btn) return;
+
+        textEl.classList.remove('is-expanded');
+        const enSpan = btn.querySelector('.en');
+        const zhSpan = btn.querySelector('.lang-zh');
+        if (enSpan) enSpan.textContent = 'Show more...';
+        if (zhSpan) zhSpan.textContent = '顯示更多...';
+
+        // 只有實際內容高度超過收合高度時才顯示按鈕
+        const needsToggle = textEl.scrollHeight > textEl.clientHeight + 6;
+        btn.classList.toggle('is-hidden', !needsToggle);
+    });
+}
+
+function renderCountryView(country) {
+    const gridView = document.getElementById('travel-grid-view');
+    const postsView = document.getElementById('travel-posts-view');
+    const heading = document.getElementById('active-country-title');
+    const cityBox = document.getElementById('sort-by-cities');
+    if (!gridView || !postsView) return;
+
+    currentActiveCountry = country;
+    setTravelHeroVisible(false);
+    gridView.style.display = 'none';
+    postsView.style.display = 'block';
+    if (heading) heading.textContent = country;
+
+    const cities = new Set();
+    postsView.querySelectorAll('.feed-card').forEach(card => {
+        const cardCountry = card.getAttribute('data-location');
+        const isMatch = (cardCountry === country) || (country === 'Other' && cardCountry === 'unknown');
+        card.style.display = isMatch ? '' : 'none';
+        if (isMatch) {
+            const city = card.getAttribute('data-city');
+            if (city) cities.add(city);
+        }
+    });
+
+    if (cityBox) {
+        cityBox.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.className = 'city-filter-btn active';
+        allBtn.textContent = 'All Cities';
+        allBtn.onclick = () => filterByCity('all', allBtn);
+        cityBox.appendChild(allBtn);
+
+        Array.from(cities).sort().forEach(city => {
+            const btn = document.createElement('button');
+            btn.className = 'city-filter-btn';
+            btn.textContent = city;
+            btn.onclick = () => filterByCity(city, btn);
+            cityBox.appendChild(btn);
+        });
+    }
+
+    requestAnimationFrame(refreshReadMoreButtons);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openCountryBlog(country) {
+    renderCountryView(country);
+    history.pushState({ travelCountry: country }, '', '#country=' + encodeURIComponent(country));
+}
+
+function filterByCity(city, clickedBtn) {
+    const postsView = document.getElementById('travel-posts-view');
+    if (!postsView) return;
+
+    document.querySelectorAll('#sort-by-cities .city-filter-btn').forEach(b => b.classList.remove('active'));
+    if (clickedBtn) clickedBtn.classList.add('active');
+
+    postsView.querySelectorAll('.feed-card').forEach(card => {
+        const cardCountry = card.getAttribute('data-location');
+        const cardCity = card.getAttribute('data-city');
+        const inCountry = (cardCountry === currentActiveCountry) || (currentActiveCountry === 'Other' && cardCountry === 'unknown');
+        const inCity = (city === 'all') || (cardCity === city);
+        card.style.display = (inCountry && inCity) ? '' : 'none';
+    });
+
+    requestAnimationFrame(refreshReadMoreButtons);
+}
+
+function showCountryGrid() {
+    const gridView = document.getElementById('travel-grid-view');
+    const postsView = document.getElementById('travel-posts-view');
+    if (!gridView || !postsView) return;
+
+    currentActiveCountry = null;
+    postsView.style.display = 'none';
+    gridView.style.display = 'block';
+    setTravelHeroVisible(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeCountryBlog() {
+    if (window.location.hash.startsWith('#country=')) {
+        history.back();
+    } else {
+        showCountryGrid();
+    }
+}
+
+window.addEventListener('popstate', function (event) {
+    if (event.state && event.state.travelCountry) {
+        renderCountryView(event.state.travelCountry);
+    } else if (window.location.hash.startsWith('#country=')) {
+        const c = decodeURIComponent(window.location.hash.replace('#country=', ''));
+        renderCountryView(c);
+    } else {
+        showCountryGrid();
+    }
+});
+
+window.addEventListener('DOMContentLoaded', function () {
+    // 1. 國家卡片排序（Hong Kong 第一、China 最後）並隱藏城市字樣
+    const countryGrid = document.querySelector('.travel-country-grid');
+    if (countryGrid) {
+        const cards = Array.from(countryGrid.querySelectorAll('.country-card'));
+        const getRank = (c) => {
+            if (c === 'Hong Kong') return 0;
+            if (c === 'China') return 2;
+            if (c === 'Other') return 3;
+            return 1;
+        };
+        cards.sort((a, b) => {
+            const ca = a.dataset.country || '';
+            const cb = b.dataset.country || '';
+            const diff = getRank(ca) - getRank(cb);
+            return diff !== 0 ? diff : ca.localeCompare(cb);
+        });
+        cards.forEach(card => {
+            const meta = card.querySelector('.country-card-meta');
+            if (meta) {
+                const br = meta.querySelector('br');
+                if (br) {
+                    while (br.previousSibling) br.previousSibling.remove();
+                    br.remove();
+                }
+            }
+            countryGrid.appendChild(card);
+        });
+    }
+
+    // 2. 移除文章標題前面的「地點｜」前綴（避免與標題下方地址重複）
+    document.querySelectorAll('#travel-posts-view .feed-header h3 a span').forEach(span => {
+        const txt = span.textContent || '';
+        const sepIdx = txt.indexOf('｜');
+        if (sepIdx !== -1) {
+            span.textContent = txt.slice(sepIdx + 1).trim();
+        }
+    });
+
+    if (window.location.hash.startsWith('#country=')) {
+        const c = decodeURIComponent(window.location.hash.replace('#country=', ''));
+        renderCountryView(c);
+    }
+
+    // 3. 綁定多圖輪播滑動與圓點指示器同步
+    document.querySelectorAll('.feed-photo').forEach(wrapper => {
+        const carousel = wrapper.querySelector('.feed-photo-carousel');
+        const dots = wrapper.querySelectorAll('.carousel-dot');
+        if (!carousel || dots.length <= 1) return;
+
+        carousel.addEventListener('scroll', function () {
+            const idx = Math.round(carousel.scrollLeft / carousel.clientWidth);
+            dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        }, { passive: true });
+
+        dots.forEach((dot, idx) => {
+            dot.addEventListener('click', function () {
+                carousel.scrollTo({ left: idx * carousel.clientWidth, behavior: 'smooth' });
+            });
+        });
+    });
+});
+</script>
