@@ -82,7 +82,7 @@ def is_likely_latin_epithet(word):
         return False
     latin_endings = (
         "us", "a", "um", "is", "e", "i", "ae", "ii", "orum", "arum",
-        "ens", "ans", "or", "er", "ex", "ix", "ox", "on", "es", "os", "as"
+        "ens", "ans", "or", "er", "ex", "ix", "ox", "on", "es", "os", "as", "ma"
     )
     return w.endswith(latin_endings)
 
