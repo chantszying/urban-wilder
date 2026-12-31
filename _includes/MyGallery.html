@@ -899,4 +899,74 @@ function buildMasonryGallery() {
         const items = [];
 
         sec.querySelectorAll('.gallery-item').forEach(link => {
-            const
+            const img = link.querySelector('img');
+            if (!img) return;
+            const href = link.getAttribute('href') || '';
+            const src = img.getAttribute('src') || '';
+            const alt = img.getAttribute('alt') || catName;
+            const likes = Number(link.getAttribute('data-likes') || 0);
+            const species = link.getAttribute('data-species') || '';
+            const spSuffix = link.getAttribute('data-sp-suffix') || '';
+            const speciesZh = link.getAttribute('data-species-zh') || '';
+            const key = href || src;
+
+            if (!postCategoriesMap.has(key)) {
+                postCategoriesMap.set(key, new Set());
+            }
+            postCategoriesMap.get(key).add(catName);
+
+            items.push({ key, href, src, alt, category: catName, likes, species, spSuffix, speciesZh });
+        });
+
+        if (items.length > 0) buckets.push(items);
+    });
+
+    if (buckets.length === 0) return;
+    grid.dataset.built = '1';
+
+    const interleaved = [];
+    const seenKeys = new Set();
+    const maxLen = Math.max(...buckets.map(b => b.length));
+
+    for (let i = 0; i < maxLen; i++) {
+        for (let b = 0; b < buckets.length; b++) {
+            if (i < buckets[b].length) {
+                const item = buckets[b][i];
+                if (!seenKeys.has(item.key)) {
+                    seenKeys.add(item.key);
+                    item.allCats = Array.from(postCategoriesMap.get(item.key) || [item.category]);
+                    item.order = interleaved.length;
+                    interleaved.push(item);
+                }
+            }
+        }
+    }
+
+    ALL_GALLERY_ITEMS = interleaved;
+    renderGalleryGrid('all');
+    updateFloatingGalleryTabs();
+}
+
+function filterGalleryCategory(category, clickedBtn) {
+    const targetBtn = clickedBtn || document.querySelector('#gallery-tabs-bar .gallery-tab-btn[data-tab="' + category + '"]');
+    document.querySelectorAll('#gallery-tabs-bar .gallery-tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    if (targetBtn) targetBtn.classList.add('active');
+
+    renderGalleryGrid(category);
+
+    const placeholder = document.getElementById('gallery-tabs-placeholder');
+    const bar = document.getElementById('gallery-tabs-bar');
+    if (placeholder && bar && bar.classList.contains('is-floating')) {
+        const targetTop = placeholder.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildMasonryGallery);
+} else {
+    buildMasonryGallery();
+}
+</script>
